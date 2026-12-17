@@ -542,7 +542,7 @@ function lose(){
   msg('Šašek se vzdává.','bad');render();save();
   setTimeout(()=>{S.overReady=true;render();save()},RM?0:1500);
 }
-function ask(){S.started=false;S.heroSad=S.monSad=false;msg(duelOn()?'Až budeš připravený, klikni na Ano u bručouna.':DUEL&&DUEL.host?'Klikni na Ano a spustíš další souboj. Předtím můžeš změnit bručouna i příklady.':DUEL?'Počkej, až zakladatel spustí další souboj.':'Klikni na Ano: založíš nový kód, nebo se připojíš kódem od kamaráda.')}
+function ask(){S.started=false;S.heroSad=S.monSad=false;msg(duelOn()?'Až budeš připravený, klikni na Ano u bručouna.':DUEL&&DUEL.host?'Vyber bručouna a příklady a klikni na Ano: spustíš '+(DUEL.kolo?'další ':'')+'souboj.':DUEL?'Počkej, až zakladatel spustí '+(DUEL.kolo?'další ':'')+'souboj.':'Klikni na Ano: založíš nový kód, nebo se připojíš kódem od kamaráda.')}
 // bez souboje se nehraje: Ano otevře založení / připojení, po dohraném souboji ukáže výsledky
 function begin(){if(S.started)return;if(!duelOn()){if(!busy&&!$('modal').classList.contains('on')){if(DUEL&&DUEL.host&&DUEL.state==='done'&&!DUEL.closed)duelNext();else if(DUEL)duelShow();else duelForm()}return}if(S.over){S=fresh()}if(duelOn()){duelSettings();DUEL.rng=seeded(DUEL.set.seed);duelState('playing')}S.started=true;newFight();newQ();msg('Koulovačka začíná! Napiš výsledek a koule poletí.');render();save()}
 function close(){$('modal').classList.remove('on');newQ();ask();render();save()}
@@ -1003,7 +1003,7 @@ async function duelNext(){const D=DUEL;if(!D||!D.host||D.closed||D.state!=='done
   try{await dbq(D.kod+'/kola/'+kolo,'PUT',{...set,t:TS});await dbq(D.kod+'/kolo','PUT',kolo)}
   catch(e){msg('Nejde se spojit se serverem. Zkus to znovu.','bad');return}
   if(DUEL!==D)return;$('modal').classList.remove('on');
-  D.kolo=kolo;D.set=set;duelState('wait');duelSettings();newQ();ask();render();save();msg(`${kolo}. souboj je připravený. Klikni na Ano u bručouna.`,'ok')}
+  D.kolo=kolo;D.set=set;duelState('wait');duelSettings();newQ();render();begin()}
 
 // pořadí aktuálního (nebo posledního dohraného) souboje přímo na stránce; během počítání skryté
 async function duelLive(d){const el=$('dlive'),D=DUEL,L=D&&D.last;
@@ -1012,10 +1012,10 @@ async function duelLive(d){const el=$('dlive'),D=DUEL,L=D&&D.last;
   if(DUEL!==D||D.last!==L||D.state==='playing'||!d||!d.kola)return;
   el.innerHTML='<h4>Pořadí · '+L.kolo+'. souboj</h4>'+duelTable(d.kola[L.kolo],L,d.hraci,d.kolo)}
 function duelBar(){if(!DUEL||DUEL.state==='playing'||!DUEL.last)$('dlive').innerHTML='';const b=$('duelbar');if(!DUEL){b.classList.remove('on');b.innerHTML='';return}const D=DUEL;b.classList.add('on');
-  const st=D.state==='wait'?`<span>Ve souboji: <b id="dpl">${esc(D.name)}</b></span>`:D.state==='playing'?'<span class="dm">Počítáš. Výsledky ostatních uvidíš, až skončíš.</span>':`<span>${D.kolo}. souboj dopočítán${D.last&&!D.last.sent?', odesílám…':''}${D.host?'':'. Počkej, až zakladatel spustí další souboj.'}</span>`;
-  b.innerHTML=`<span>⚔ Kód <span class="dk">${D.kod}</span></span><span class="dm">${D.kolo}. souboj: ${esc(duelDesc(D.set))}</span>${st}`+
-    (D.state==='done'?'<button class="gbtn" id="dShow">Výsledky</button>':'')+
-    (D.state==='done'&&D.host?'<button class="gbtn go" id="dNext">Další souboj</button>':'')+
+  const st=D.state==='wait'?`<span>Ve souboji: <b id="dpl">${esc(D.name)}</b></span>`:D.state==='playing'?'<span class="dm">Počítáš. Výsledky ostatních uvidíš, až skončíš.</span>':(D.last?`<span>${D.kolo}. souboj dopočítán${!D.last.sent?', odesílám…':''}.</span>`:'')+`<span>Ve hře: <b id="dpl">${esc(D.name)}</b></span>`+(D.host?'<span class="dm">Vyber bručouna a příklady a klikni na Ano.</span>':`<span class="dm">Počkej, až zakladatel spustí ${D.kolo?'další ':''}souboj.</span>`);
+  b.innerHTML=`<span>⚔ Kód <span class="dk">${D.kod}</span></span>${D.set&&D.kolo?`<span class="dm">${D.kolo}. souboj: ${esc(duelDesc(D.set))}</span>`:''}${st}`+
+    (D.state==='done'&&D.last?'<button class="gbtn" id="dShow">Výsledky</button>':'')+
+    (D.state==='done'&&D.host?'<button class="gbtn go" id="dNext">'+(D.kolo?'Další souboj':'Spustit souboj')+'</button>':'')+
     (D.state!=='playing'?`<button class="gbtn${D.host?' red':''}" id="dLeave">${D.host?'Ukončit kód':'Odejít'}</button>`:'');
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{if(!busy&&!(S&&S.started)&&!$('modal').classList.contains('on'))f()}};
   on('dShow',()=>duelShow());on('dNext',duelNext);on('dLeave',duelLeaveAsk)}
@@ -1026,11 +1026,11 @@ function duelLeaveAsk(){if(!DUEL)return;if(!DUEL.host){duelLeave();return}
 setInterval(async()=>{const D=DUEL;if(!D||D.closed||document.hidden)return;let d;try{d=await dbq(D.kod)}catch(e){return}if(DUEL!==D)return;
   // pořadí na stránce: doplňuje se, jak kdo dopočítá; vidí ho jen ten, kdo už souboj dopočítal
   duelLive(d);
-  if(D.host)return void(D.state==='wait'&&d&&d.hraci&&$('dpl')&&($('dpl').textContent=Object.values(d.hraci).map(x=>x.n).join(', ')));
-  if(!d||d.konec||!d.kola){duelClosed();return}
-  if(D.state==='wait'&&d.hraci&&$('dpl'))$('dpl').textContent=Object.values(d.hraci).map(x=>x.n).join(', ');
+  if(D.host)return void(d&&d.hraci&&$('dpl')&&($('dpl').textContent=Object.values(d.hraci).map(x=>x.n).join(', ')));
+  if(!d||d.konec||!d.t){duelClosed();return}
+  if(d.hraci&&$('dpl'))$('dpl').textContent=Object.values(d.hraci).map(x=>x.n).join(', ');
   // další kolo: přepne se, až dítě dopočítá (nebo ještě nezačalo); rozehrané kolo se dopočítá
-  const k=d.kola[d.kolo];
+  const k=d.kola&&d.kola[d.kolo];
   if(d.kolo>D.kolo&&k&&D.state!=='playing'&&!busy&&!S.started){D.kolo=d.kolo;D.set=setOf(k);duelState('wait');duelSettings();newQ();ask();render();save();
     msg(`${d.kolo}. souboj je připravený: ${MONS[D.set.m].n}. Klikni na Ano u bručouna.`,'ok')}},4000);
 
@@ -1041,7 +1041,7 @@ function duelForm(){const nm=LASTNAME;
   modal(`<h2>Souboj</h2><p>Počítejte s kamarády stejné příklady, každý na svém zařízení. Výsledky ostatních uvidíš, až sám dopočítáš.</p>
 <div class="dform"><b>Tvoje jméno</b><input class="gin" id="dName" maxlength="20" autocomplete="off" value="${esc(nm)}"></div>
 <div class="dform"><b>Mám kód od kamaráda</b><input class="gin" id="dCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 číslice"><button class="btn" id="dJoin">Připojit se</button></div>
-<div class="dform"><b>nebo</b><button class="btn" id="dNew">Založit nový kód</button><span class="dm">s tím, co máš nastavené teď: ${esc(duelDesc(curSet()))}</span></div>
+<div class="dform"><b>nebo</b><button class="btn" id="dNew">Založit nový kód</button><span class="dm">Bručouna a příklady vybereš potom.</span></div>
 <p class="gmsg" id="dmsg"></p><button class="btn red" id="dX">Zpět</button>`);
   $('box').classList.add('dbox');
   $('dCode').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)};
@@ -1050,40 +1050,39 @@ function duelForm(){const nm=LASTNAME;
   $('dJoin').onclick=duelJoin;$('dNew').onclick=duelCreate;$('dX').onclick=()=>$('modal').classList.remove('on');
   (nm?$('dCode'):$('dName')).focus()}
 async function duelCreate(){if(dBusy)return;const n=duelName();if(!n)return;dBusy=true;dmsg('');
-  const set=curSet();
   try{let kod=null;
     // volný kód: nikdo ho nemá, souboj byl ukončený, nebo je starší než den
     for(let i=0;i<20&&!kod;i++){const c=String(1000+Math.floor(Math.random()*9000)),ex=await dbq(c);if(!ex||ex.konec||!(ex.t>Date.now()-DAY))kod=c}
     if(!kod)throw new Error('kod');
-    await dbq(kod,'PUT',{t:TS,by:n,kolo:1,kola:{1:{...set,t:TS}}});
-    await duelJoined(kod,1,set,n,true)}
+    await dbq(kod,'PUT',{t:TS,by:n,kolo:0});
+    await duelJoined(kod,0,null,n,true)}
   catch(e){dmsg('Nejde se spojit se serverem. Zkus to znovu.')}
   dBusy=false}
 async function duelJoin(){if(dBusy)return;const n=duelName();if(!n)return;const c=$('dCode').value.trim();
   if(!/^\d{4}$/.test(c)){dmsg('Kód má 4 číslice.');$('dCode').focus();return}
   dBusy=true;dmsg('');
   try{const d=await dbq(c),k=d&&d.kola&&d.kola[d.kolo];
-    if(!k||typeof k.seed!=='number')dmsg('Takový kód neexistuje. Zkontroluj číslice.');
+    if(!d||!d.t||(d.kolo&&(!k||typeof k.seed!=='number')))dmsg('Takový kód neexistuje. Zkontroluj číslice.');
     else if(d.konec||!(d.t>Date.now()-DAY))dmsg('Kód už neplatí: zakladatel hru ukončil.');
-    else if(!MONS[k.m]||![5,10,15].includes(k.pc))dmsg('Souboj má neplatné nastavení.');
+    else if(k&&!MONS[k.m]||k&&![5,10,15].includes(k.pc))dmsg('Souboj má neplatné nastavení.');
     else if(Object.values(d.hraci||{}).some(h=>String(h.n).toLowerCase()===n.toLowerCase()))dmsg('Toto jméno už v souboji je. Napiš jiné.');
-    else await duelJoined(c,d.kolo,setOf(k),n,false)}
+    else await duelJoined(c,d.kolo||0,k?setOf(k):null,n,false)}
   catch(e){dmsg('Nejde se spojit se serverem. Zkus to znovu.')}
   dBusy=false}
 async function duelJoined(kod,kolo,set,n,host){
   const pid='p'+Date.now().toString(36)+Math.floor(Math.random()*1e8).toString(36);
   await dbq(kod+'/hraci/'+pid,'PUT',{n,t:TS});
   LASTNAME=n;
-  DUEL={kod,pid,name:n,host,kolo,set,state:'wait',at:Date.now()};duelSave();
+  DUEL={kod,pid,name:n,host,kolo,set,state:set?'wait':'done',at:Date.now()};duelSave();
   $('modal').classList.remove('on');
-  S.started=false;duelSettings();newQ();ask();render();save();duelBar();
-  if(host)duelInfo(true);else msg('Jsi v souboji. Až budeš připravený, klikni na Ano u bručouna.','ok')}
+  S.started=false;if(set)duelSettings();else S=fresh();newQ();ask();render();save();duelBar();
+  if(host)duelInfo(true);else msg(set?'Jsi v souboji. Až budeš připravený, klikni na Ano u bručouna.':'Jsi ve hře. Počkej, až zakladatel spustí souboj.','ok')}
 function duelInfo(created){const D=DUEL;
-  modal(`<h2>${created?'Kód je založený':'Souboj'}</h2><p>${D.host?'Řekni kamarádům tento kód:':'Kód:'}</p><div class="dcode">${D.kod}</div><p class="dm">${D.kolo}. souboj: ${esc(duelDesc(D.set))}</p><p>Až budeš připravený, klikni na <b>Ano</b> u bručouna. Výsledky ostatních uvidíš, až dopočítáš.</p>${D.host?'<p class="dm">Kód platí celou dobu, pro všechny souboje. Po každém souboji spustíš další (můžeš změnit bručouna i příklady). Až kód ukončíš nebo zavřeš stránku, hra skončí všem a pod tímto kódem se už nehraje.</p>':''}<button class="btn" id="dX">Rozumím</button><button class="btn red" id="dL">${D.host?'Ukončit kód':'Odejít'}</button>`);
+  modal(`<h2>${created?'Kód je založený':'Souboj'}</h2><p>${D.host?'Řekni kamarádům tento kód:':'Kód:'}</p><div class="dcode">${D.kod}</div>${D.set&&D.kolo?`<p class="dm">${D.kolo}. souboj: ${esc(duelDesc(D.set))}</p>`:''}<p>${D.host&&D.state==='done'?'Až budou všichni připojení, vyber bručouna a příklady a klikni na <b>Ano</b> u bručouna. Tím souboj spustíš všem.':D.state==='done'?'Počkej, až zakladatel spustí souboj.':'Až budeš připravený, klikni na <b>Ano</b> u bručouna.'} Výsledky ostatních uvidíš, až dopočítáš.</p>${D.host?'<p class="dm">Kód platí celou dobu, pro všechny souboje. Po každém souboji spustíš další (můžeš změnit bručouna i příklady). Až kód ukončíš nebo zavřeš stránku, hra skončí všem a pod tímto kódem se už nehraje.</p>':''}<button class="btn" id="dX">Rozumím</button><button class="btn red" id="dL">${D.host?'Ukončit kód':'Odejít'}</button>`);
   $('dX').onclick=()=>$('modal').classList.remove('on');$('dL').onclick=()=>{$('modal').classList.remove('on');duelLeaveAsk()}}
 // výsledky kola: jen po dopočítání; obnovují se samy, dokud je okno otevřené
 let SHOWN=null,dTimer=0;
-function duelShow(R,fromHist){R=R||(DUEL&&DUEL.state==='done'?DUEL.last:null);if(!R)return;SHOWN=R;
+function duelShow(R,fromHist){R=R||(DUEL&&DUEL.state==='done'?DUEL.last:null);if(!R){if(DUEL)ask();return}SHOWN=R;
   const cur=DUEL&&DUEL.last===R&&!DUEL.closed;
   modal(`<h2>${R.kolo}. souboj</h2><p class="dm">Kód ${R.kod}</p><p class="dm">${esc(duelDesc(R.set))}</p><div id="dres"><p class="dwait">Načítám výsledky…</p></div><button class="btn" id="dX">${fromHist?'Zpět':'Zavřít'}</button>${cur&&DUEL.host?'<button class="btn" id="dN">Další souboj</button>':''}${!DUEL?'<button class="btn" id="dF">Nový kód</button>':''}`);
   $('box').classList.add('dbox');

@@ -6,10 +6,12 @@ počítá úplně stejné příklady. Žádné přihlašování, PINy ani uklád
 ## Jak to funguje
 
 - **Zakladatel** klikne na **Ano** (nebo **SOUBOJ**), napíše jméno a dá **Založit nový kód**. Dostane **kód ze 4 číslic**.
+  Pak si v klidu vybere bručouna a příklady. Souboj začne, až zmáčkne **Ano**: jemu hned a ostatním se nabídne.
 - Ostatní napíšou jméno a kód a dají **Připojit se**.
 - Kód platí **celou dobu**. Pod jedním kódem se dá odehrát kolik soubojů chcete, kód se nemění.
 - **Jen zakladatel** určuje, co se bude počítat (bručoun, počet příkladů, číslice, zápis), a **jen on spouští souboje**:
-  po dohrání klikne na **Další souboj** (nebo na Ano). Ostatním se nový souboj nabídne sám.
+  po dohrání klikne na **Ano** (nebo **Další souboj**). Ostatním se nový souboj nabídne sám.
+- Zakladatel hraje jako každý jiný: pořadí uvidí, až svou sérii dopočítá.
 - V každém souboji mají všichni stejné příklady ve stejném pořadí (losují se ze společného „semínka“).
 - **Pořadí** je přímo na stránce a doplňuje se, jak kdo dopočítá. Kdo ještě počítá, pořadí nevidí.
   Až dopočítá (nebo se vzdá) poslední, všichni vidí **konečné pořadí**.
@@ -27,7 +29,7 @@ Hra sama běží na GitHub Pages. Souboje se ukládají do Firebase Realtime Dat
 
 Projekt: `kouzelne-pocty-souboj`, databáze `https://kouzelne-pocty-souboj-default-rtdb.europe-west1.firebasedatabase.app` (Belgie).
 
-Data: `souboje/<kód>` = `{t, by, kolo, kola: {1: {m, d1, d2, lay, pc, seed, t, vysledky: {...}}, 2: ...}, hraci: {...}, konec}`.
+Data: `souboje/<kód>` = `{t, by, kolo (0 = zatím žádný souboj), kola: {1: {m, d1, d2, lay, pc, seed, t, vysledky: {...}}, 2: ...}, hraci: {...}, konec}`.
 
 Pravidla (`firebase-rules.json`, vkládají se v konzoli Firebase: Realtime Database → Pravidla → Publikovat) dovolují:
 - založit kód, jen když je volný, ukončený, nebo starší než den;

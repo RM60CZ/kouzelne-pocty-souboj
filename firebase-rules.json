@@ -4,7 +4,7 @@
       "$kod": {
         ".read": "$kod.matches(/^[0-9]{4}$/)",
         ".write": "$kod.matches(/^[0-9]{4}$/) && (!data.exists() || data.child('konec').exists() || data.child('t').val() < now - 86400000) && newData.child('t').val() == now && !newData.child('konec').exists() && !newData.child('hraci').exists()",
-        ".validate": "newData.hasChildren(['t', 'by', 'kolo', 'kola'])",
+        ".validate": "newData.hasChildren(['t', 'by', 'kolo'])",
         "t": {
           ".validate": "newData.isNumber()"
         },
@@ -13,7 +13,7 @@
         },
         "kolo": {
           ".write": "data.parent().child('t').exists() && !data.parent().child('konec').exists()",
-          ".validate": "newData.isNumber() && newData.parent().child('kola').child(newData.val() + '').exists()"
+          ".validate": "newData.isNumber() && (newData.val() == 0 || newData.parent().child('kola').child(newData.val() + '').exists())"
         },
         "konec": {
           ".write": "!data.exists() && data.parent().child('t').exists()",
