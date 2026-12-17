@@ -213,7 +213,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .box .dres{width:100%;font-variant-numeric:tabular-nums}.box .dres th{font-size:12px;color:var(--muted);padding:4px 8px;border-bottom:2px solid var(--line);text-align:right}.box .dres th:nth-child(2),.box .dres td:nth-child(2){text-align:left}
 .box .dres td{border-bottom:1px solid var(--line);font-weight:800}.box .dres tr.me td{background:color-mix(in srgb,var(--sun) 22%,transparent)}.box .dres tr.vz td{color:var(--muted);font-weight:700}
 .box .dres td.p1{color:var(--sun)}.dlive:empty{display:none}.dlive .dres{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.dlive .dres th{font-size:12px;color:var(--muted);padding:2px 6px;border-bottom:2px solid var(--line);text-align:right;white-space:nowrap}.dlive .dres td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right;font-weight:800;white-space:nowrap}.dlive .dres th:nth-child(2),.dlive .dres td:nth-child(2){text-align:left}.dlive .dres tr.me td{background:color-mix(in srgb,var(--sun) 22%,transparent)}.dlive .dres tr.vz td{color:var(--muted);font-weight:700}.dlive .dres td.p1{color:var(--sun)}.dlive .dwait{margin:6px 0 0;font-size:14px}.dlive .dm{display:none}.dlive h3.fin{margin:2px 0;font:800 18px "Baloo 2",sans-serif;color:var(--green);text-align:center}
-.box h3.fin{margin:6px 0 0;font:800 22px "Baloo 2",sans-serif;color:var(--green)}.dwait{color:var(--muted);font-weight:700}.box .dform{display:grid;gap:6px;justify-items:center;margin:10px 0}.box .dform .btn{margin:0}.box .drow{grid-auto-flow:column;justify-content:center;gap:12px}.box .dcodein{font-size:30px;letter-spacing:8px;text-align:center;width:6em}.box.dbox{max-width:min(640px,100%)}.box .dm{color:var(--muted);font-weight:700;font-size:14px}
+.box h3.fin{margin:6px 0 0;font:800 22px "Baloo 2",sans-serif;color:var(--green)}.dwait{color:var(--muted);font-weight:700}.box .dform{display:grid;gap:6px;justify-items:center;margin:10px 0}.box .dform .btn{margin:0}.box .kchk{display:flex;gap:10px;align-items:flex-start;text-align:left;margin:12px auto;max-width:420px;font-weight:700}.box .kchk input{width:22px;height:22px;flex:none}.box .drow{grid-auto-flow:column;justify-content:center;gap:12px}.box .dcodein{font-size:30px;letter-spacing:8px;text-align:center;width:6em}.box.dbox{max-width:min(640px,100%)}.box .dm{color:var(--muted);font-weight:700;font-size:14px}
 .box{background:var(--card);border-radius:24px;padding:24px;max-width:440px;width:100%;text-align:center;border:3px solid var(--line)}
 .box h2{font-size:36px;line-height:1.05;margin:0 0 8px}
 .box .st{font-size:40px;color:var(--sun);letter-spacing:4px}
@@ -996,7 +996,7 @@ function duelClosed(){const D=DUEL;if(!D||D.closed||D.host)return;D.closed=true;
   $('dX').onclick=()=>$('modal').classList.remove('on')}
 function duelLeave(){if(DUEL&&DUEL.state==='playing')return;duelEnd();duelGone();DUEL=null;duelSave();duelBar();$('modal').classList.remove('on');
   S=fresh();newQ();ask();render();save()}
-function duelLock(){if(!duelLocked())return false;render();msg(DUEL.host?'Během souboje se nastavení ani bručoun měnit nedá. Změníš je po dohrání, před dalším soubojem.':'Bručouna a příklady vybírá ten, kdo souboj založil.','bad');return true}
+function duelLock(){if(!duelLocked())return false;render();msg(DUEL.host?'Během souboje se nastavení ani bručoun měnit nedá. Změníš je po dohrání, před dalším soubojem.':'Bručouna a příklady vybírá zakladatel.','bad');return true}
 // zakladatel: další kolo s tím, co má právě nastavené
 async function duelNext(){const D=DUEL;if(!D||!D.host||D.closed||D.state!=='done'||busy||S.started)return;
   const set=curSet(),kolo=D.kolo+1;
@@ -1026,7 +1026,8 @@ function duelLeaveAsk(){if(!DUEL)return;if(!DUEL.host){duelLeave();return}
 setInterval(async()=>{const D=DUEL;if(!D||D.closed||document.hidden)return;let d;try{d=await dbq(D.kod)}catch(e){return}if(DUEL!==D)return;
   // pořadí na stránce: doplňuje se, jak kdo dopočítá; vidí ho jen ten, kdo už souboj dopočítal
   duelLive(d);
-  if(D.host)return void(d&&d.hraci&&$('dpl')&&($('dpl').textContent=Object.values(d.hraci).map(x=>x.n).join(', ')));
+  if(d&&d.t&&!d.konec&&typeof d.host==='string'){const h=d.host===D.pid;if(h!==D.host){D.host=h;duelSave();duelBar();render();
+    if(!S.started&&!busy){ask();msg(h?'Hru zase řídíš ty: vybíráš bručouna a spouštíš souboje.':'Hru teď řídí někdo jiný. Hraješ jako účastník.','ok')}}}
   if(!d||d.konec||!d.t){duelClosed();return}
   if(d.hraci&&$('dpl'))$('dpl').textContent=Object.values(d.hraci).map(x=>x.n).join(', ');
   // další kolo: přepne se, až dítě dopočítá (nebo ještě nezačalo); rozehrané kolo se dopočítá
@@ -1055,8 +1056,8 @@ async function duelCreate(){if(dBusy)return;const n=duelName();if(!n)return;dBus
     // volný kód: nikdo ho nemá, souboj byl ukončený, nebo je starší než den
     for(let i=0;i<20&&!kod;i++){const c=String(1000+Math.floor(Math.random()*9000)),ex=await dbq(c);if(!ex||ex.konec||!(ex.t>Date.now()-DAY))kod=c}
     if(!kod)throw new Error('kod');
-    await dbq(kod,'PUT',{t:TS,by:n,kolo:0});
-    await duelJoined(kod,0,null,n,true)}
+    const pid=newPid();await dbq(kod,'PUT',{t:TS,by:n,kolo:0,zal:pid,host:pid});
+    await duelJoined(kod,0,null,n,true,pid)}
   catch(e){dmsg('Nejde se spojit se serverem. Zkus to znovu.')}
   dBusy=false}
 async function duelJoin(){if(dBusy)return;const n=duelName();if(!n)return;const c=$('dCode').value.trim();
@@ -1070,8 +1071,9 @@ async function duelJoin(){if(dBusy)return;const n=duelName();if(!n)return;const 
     else await duelJoined(c,d.kolo||0,k?setOf(k):null,n,false)}
   catch(e){dmsg('Nejde se spojit se serverem. Zkus to znovu.')}
   dBusy=false;const ci=$('dCode');if(ci&&!DUEL){ci.disabled=false;ci.value='';ci.focus()}}
-async function duelJoined(kod,kolo,set,n,host){
-  const pid='p'+Date.now().toString(36)+Math.floor(Math.random()*1e8).toString(36);
+const newPid=()=>'p'+Date.now().toString(36)+Math.floor(Math.random()*1e8).toString(36);
+async function duelJoined(kod,kolo,set,n,host,pid){
+  pid=pid||newPid();
   await dbq(kod+'/hraci/'+pid,'PUT',{n,t:TS});
   LASTNAME=n;
   DUEL={kod,pid,name:n,host,kolo,set,state:set?'wait':'done',at:Date.now()};duelSave();
@@ -1124,6 +1126,25 @@ async function histShow(){if(busy||$('modal').classList.contains('on'))return;cl
     const el=$('hm'+i);if(el)el.textContent=t}));
   const s=$('hsum');if(s&&H.length)s.textContent=`Celkem ${H.length} ${H.length===1?'souboj':H.length<5?'souboje':'soubojů'}, z toho ${wins}× první místo.`}
 $('histb').onclick=()=>histShow();
+// ===== KONTROLA: Ctrl + dvojklik na šaška ve hře, heslo, pak nabídka; heslo je v kódu jen jako otisk =====
+const KHASH='pbkdf2$300000$SI3zYICeXDYIqfOUNJvgxw==$0BfnYrtsymP0QR8pFmekG7xlGBf0lA1BtxBZEcTZJwk=';let KOK=false;
+$('hero').addEventListener('dblclick',e=>{if(!e.ctrlKey||!DUEL||DUEL.closed||busy||S.started||$('modal').classList.contains('on'))return;e.preventDefault();
+  if(KOK)return void ktrlMenu();
+  modal(`<h2>Kontrola</h2><div class="dform"><input class="gin" id="kPw" type="password" autocomplete="off"></div><p class="gmsg" id="kMsg"></p><button class="btn" id="kOk">OK</button><button class="btn red" id="kX">Zpět</button>`);
+  const go=async()=>{const v=$('kPw').value;$('kOk').disabled=true;const ok=await okHash(v,KHASH);if(!$('kPw'))return;$('kOk').disabled=false;
+    if(ok){KOK=true;ktrlMenu()}else{$('kMsg').textContent='Špatné heslo.';$('kPw').value='';$('kPw').focus()}};
+  $('kOk').onclick=go;$('kPw').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};
+  $('kX').onclick=()=>$('modal').classList.remove('on');$('kPw').focus()});
+async function ktrlMenu(){const D=DUEL;if(!D)return;let d=null;try{d=await dbq(D.kod)}catch(e){}
+  const zal=d&&d.zal,mine=zal===D.pid;
+  modal(`<h2>Kontrola</h2><p class="dm">Kód ${D.kod}</p><label class="kchk"><input type="checkbox" id="kHost"${D.host?' checked':''}${mine||!zal?' disabled':''}><span><b>Kontrola</b><br><span class="dm">Hru řídím já: bručoun, příklady, spouštění a ukončení.</span></span></label><p class="dwait" id="kMsg"></p><button class="btn" id="kX">Zavřít</button>`);
+  if(!zal)$('kMsg').textContent='Tento kód převzít nejde.';
+  $('kX').onclick=()=>$('modal').classList.remove('on');
+  $('kHost').onchange=async e=>{const on=e.target.checked;e.target.disabled=true;
+    try{await dbq(D.kod+'/host','PUT',on?D.pid:zal);if(DUEL!==D)return;D.host=on;duelSave();duelBar();render();if(!S.started){ask()}
+      $('kMsg').textContent=on?'Hru teď řídíš ty. Zakladatel hraje jako účastník.':'Hru zase řídí ten, kdo kód založil.'}
+    catch(err){e.target.checked=!on;$('kMsg').textContent='Nejde se spojit se serverem.'}
+    e.target.disabled=false}}
 $('duelb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
   if(DUEL&&DUEL.state==='playing')return msg('Nejdřív dopočítej souboj.','bad');
   if(DUEL&&DUEL.state==='done')return duelShow();

@@ -42,6 +42,13 @@
               ".validate": "newData.isNumber()"
             }
           }
+        },
+        "zal": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "host": {
+          ".write": "data.parent().child('t').exists() && !data.parent().child('konec').exists()",
+          ".validate": "newData.isString() && (newData.val() == newData.parent().child('zal').val() || newData.parent().child('hraci').child(newData.val()).exists())"
         }
       }
     }
