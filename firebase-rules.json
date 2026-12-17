@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "souboje": {
+      "$kod": {
+        ".read": "$kod.matches(/^[0-9]{4}$/)",
+        ".write": "$kod.matches(/^[0-9]{4}$/) && (!data.exists() || data.child('t').val() < now - 86400000)",
+        "t": { ".validate": "newData.isNumber()" },
+        "seed": { ".validate": "newData.isNumber()" },
+        "hraci": {
+          "$pid": {
+            ".write": "!data.exists() && root.child('souboje').child($kod).child('seed').exists()",
+            ".validate": "newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 20"
+          }
+        },
+        "vysledky": {
+          "$pid": {
+            ".write": "!data.exists() && root.child('souboje').child($kod).child('hraci').child($pid).exists()",
+            ".validate": "newData.hasChildren(['n', 'ok1', 'q', 'tt'])"
+          }
+        }
+      }
+    }
+  }
+}
