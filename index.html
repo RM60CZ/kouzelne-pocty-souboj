@@ -213,7 +213,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .box .dres{width:100%;font-variant-numeric:tabular-nums}.box .dres th{font-size:12px;color:var(--muted);padding:4px 8px;border-bottom:2px solid var(--line);text-align:right}.box .dres th:nth-child(2),.box .dres td:nth-child(2){text-align:left}
 .box .dres td{border-bottom:1px solid var(--line);font-weight:800}.box .dres tr.me td{background:color-mix(in srgb,var(--sun) 22%,transparent)}.box .dres tr.vz td{color:var(--muted);font-weight:700}
 .box .dres td.p1{color:var(--sun)}.dlive:empty{display:none}.dlive .dres{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.dlive .dres th{font-size:12px;color:var(--muted);padding:2px 6px;border-bottom:2px solid var(--line);text-align:right;white-space:nowrap}.dlive .dres td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right;font-weight:800;white-space:nowrap}.dlive .dres th:nth-child(2),.dlive .dres td:nth-child(2){text-align:left}.dlive .dres tr.me td{background:color-mix(in srgb,var(--sun) 22%,transparent)}.dlive .dres tr.vz td{color:var(--muted);font-weight:700}.dlive .dres td.p1{color:var(--sun)}.dlive .dwait{margin:6px 0 0;font-size:14px}.dlive .dm{display:none}.dlive h3.fin{margin:2px 0;font:800 18px "Baloo 2",sans-serif;color:var(--green);text-align:center}
-.box h3.fin{margin:6px 0 0;font:800 22px "Baloo 2",sans-serif;color:var(--green)}.dwait{color:var(--muted);font-weight:700}.box .dform{display:grid;gap:6px;justify-items:center;margin:10px 0}.box .dform .btn{margin:0}.box.dbox{max-width:min(640px,100%)}.box .dm{color:var(--muted);font-weight:700;font-size:14px}
+.box h3.fin{margin:6px 0 0;font:800 22px "Baloo 2",sans-serif;color:var(--green)}.dwait{color:var(--muted);font-weight:700}.box .dform{display:grid;gap:6px;justify-items:center;margin:10px 0}.box .dform .btn{margin:0}.box .drow{grid-auto-flow:column;justify-content:center;gap:12px}.box .dcodein{font-size:30px;letter-spacing:8px;text-align:center;width:6em}.box.dbox{max-width:min(640px,100%)}.box .dm{color:var(--muted);font-weight:700;font-size:14px}
 .box{background:var(--card);border-radius:24px;padding:24px;max-width:440px;width:100%;text-align:center;border:3px solid var(--line)}
 .box h2{font-size:36px;line-height:1.05;margin:0 0 8px}
 .box .st{font-size:40px;color:var(--sun);letter-spacing:4px}
@@ -1038,17 +1038,18 @@ const dmsg=t=>{const m=$('dmsg');if(m)m.textContent=t};
 const duelName=()=>{const n=($('dName').value||'').trim().replace(/\s+/g,' ');if(!n){dmsg('Napiš své jméno.');$('dName').focus();return null}return n.slice(0,20)};
 let dBusy=false,LASTNAME='';
 function duelForm(){const nm=LASTNAME;
-  modal(`<h2>Souboj</h2><p>Počítejte s kamarády stejné příklady, každý na svém zařízení. Výsledky ostatních uvidíš, až sám dopočítáš.</p>
-<div class="dform"><b>Tvoje jméno</b><input class="gin" id="dName" maxlength="20" autocomplete="off" value="${esc(nm)}"></div>
-<div class="dform"><b>Mám kód od kamaráda</b><input class="gin" id="dCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 číslice"><button class="btn" id="dJoin">Připojit se</button></div>
-<div class="dform"><b>nebo</b><button class="btn" id="dNew">Založit nový kód</button><span class="dm">Bručouna a příklady vybereš potom.</span></div>
+  modal(`<h2>Souboj</h2>
+<div class="dform"><b>Jak se jmenuješ?</b><input class="gin" id="dName" maxlength="20" autocomplete="off" value="${esc(nm)}"></div>
+<div class="dform drow"><button class="btn" id="dNew">Nová hra</button><button class="btn" id="dJoin">Připojit se ke hře</button></div>
+<div class="dform" id="dJoinBox" hidden><b>Kód hry</b><input class="gin dcodein" id="dCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="_ _ _ _"></div>
 <p class="gmsg" id="dmsg"></p><button class="btn red" id="dX">Zpět</button>`);
   $('box').classList.add('dbox');
-  $('dCode').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)};
-  $('dCode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();duelJoin()}};
-  $('dName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('dCode').focus()}};
-  $('dJoin').onclick=duelJoin;$('dNew').onclick=duelCreate;$('dX').onclick=()=>$('modal').classList.remove('on');
-  (nm?$('dCode'):$('dName')).focus()}
+  // po 4. číslici se hráč připojí sám
+  $('dCode').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);dmsg('');if(e.target.value.length===4)duelJoin()};
+  $('dName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}};
+  $('dJoin').onclick=()=>{if(!duelName())return;$('dJoinBox').hidden=false;$('dCode').focus()};
+  $('dNew').onclick=duelCreate;$('dX').onclick=()=>$('modal').classList.remove('on');
+  $('dName').focus()}
 async function duelCreate(){if(dBusy)return;const n=duelName();if(!n)return;dBusy=true;dmsg('');
   try{let kod=null;
     // volný kód: nikdo ho nemá, souboj byl ukončený, nebo je starší než den
@@ -1060,15 +1061,15 @@ async function duelCreate(){if(dBusy)return;const n=duelName();if(!n)return;dBus
   dBusy=false}
 async function duelJoin(){if(dBusy)return;const n=duelName();if(!n)return;const c=$('dCode').value.trim();
   if(!/^\d{4}$/.test(c)){dmsg('Kód má 4 číslice.');$('dCode').focus();return}
-  dBusy=true;dmsg('');
+  dBusy=true;dmsg('');$('dCode').disabled=true;
   try{const d=await dbq(c),k=d&&d.kola&&d.kola[d.kolo];
     if(!d||!d.t||(d.kolo&&(!k||typeof k.seed!=='number')))dmsg('Takový kód neexistuje. Zkontroluj číslice.');
     else if(d.konec||!(d.t>Date.now()-DAY))dmsg('Kód už neplatí: zakladatel hru ukončil.');
     else if(k&&!MONS[k.m]||k&&![5,10,15].includes(k.pc))dmsg('Souboj má neplatné nastavení.');
-    else if(Object.values(d.hraci||{}).some(h=>String(h.n).toLowerCase()===n.toLowerCase()))dmsg('Toto jméno už v souboji je. Napiš jiné.');
+    else if(Object.values(d.hraci||{}).some(h=>String(h.n).toLowerCase()===n.toLowerCase()))dmsg('Toto jméno už ve hře je. Napiš jiné.');
     else await duelJoined(c,d.kolo||0,k?setOf(k):null,n,false)}
   catch(e){dmsg('Nejde se spojit se serverem. Zkus to znovu.')}
-  dBusy=false}
+  dBusy=false;const ci=$('dCode');if(ci&&!DUEL){ci.disabled=false;ci.value='';ci.focus()}}
 async function duelJoined(kod,kolo,set,n,host){
   const pid='p'+Date.now().toString(36)+Math.floor(Math.random()*1e8).toString(36);
   await dbq(kod+'/hraci/'+pid,'PUT',{n,t:TS});
@@ -1078,8 +1079,9 @@ async function duelJoined(kod,kolo,set,n,host){
   S.started=false;if(set)duelSettings();else S=fresh();newQ();ask();render();save();duelBar();
   if(host)duelInfo(true);else msg(set?'Jsi v souboji. Až budeš připravený, klikni na Ano u bručouna.':'Jsi ve hře. Počkej, až zakladatel spustí souboj.','ok')}
 function duelInfo(created){const D=DUEL;
-  modal(`<h2>${created?'Kód je založený':'Souboj'}</h2><p>${D.host?'Řekni kamarádům tento kód:':'Kód:'}</p><div class="dcode">${D.kod}</div>${D.set&&D.kolo?`<p class="dm">${D.kolo}. souboj: ${esc(duelDesc(D.set))}</p>`:''}<p>${D.host&&D.state==='done'?'Až budou všichni připojení, vyber bručouna a příklady a klikni na <b>Ano</b> u bručouna. Tím souboj spustíš všem.':D.state==='done'?'Počkej, až zakladatel spustí souboj.':'Až budeš připravený, klikni na <b>Ano</b> u bručouna.'} Výsledky ostatních uvidíš, až dopočítáš.</p>${D.host?'<p class="dm">Kód platí celou dobu, pro všechny souboje. Po každém souboji spustíš další (můžeš změnit bručouna i příklady). Až kód ukončíš nebo zavřeš stránku, hra skončí všem a pod tímto kódem se už nehraje.</p>':''}<button class="btn" id="dX">Rozumím</button><button class="btn red" id="dL">${D.host?'Ukončit kód':'Odejít'}</button>`);
-  $('dX').onclick=()=>$('modal').classList.remove('on');$('dL').onclick=()=>{$('modal').classList.remove('on');duelLeaveAsk()}}
+  const t=D.host?(D.state==='done'?'Vyber bručouna a příklady a klikni na <b>Ano</b>. Tím hra začne všem.':'Klikni na <b>Ano</b> u bručouna.'):(D.state==='done'?'Počkej, až zakladatel spustí hru.':'Klikni na <b>Ano</b> u bručouna.');
+  modal(`<h2>${created?'Nová hra':'Hra'}</h2><p>${D.host?'Řekni ostatním kód:':'Kód hry:'}</p><div class="dcode">${D.kod}</div><p>${t}</p><button class="btn" id="dX">OK</button>${created?'':`<button class="btn red" id="dL">${D.host?'Ukončit kód':'Odejít'}</button>`}`);
+  $('dX').onclick=()=>$('modal').classList.remove('on');const l=$('dL');if(l)l.onclick=()=>{$('modal').classList.remove('on');duelLeaveAsk()}}
 // výsledky kola: jen po dopočítání; obnovují se samy, dokud je okno otevřené
 let SHOWN=null,dTimer=0;
 function duelShow(R,fromHist){R=R||(DUEL&&DUEL.state==='done'?DUEL.last:null);if(!R){if(DUEL)ask();return}SHOWN=R;

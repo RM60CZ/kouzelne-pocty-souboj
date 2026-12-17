@@ -5,9 +5,10 @@ počítá úplně stejné příklady. Žádné přihlašování, PINy ani uklád
 
 ## Jak to funguje
 
-- **Zakladatel** klikne na **Ano** (nebo **SOUBOJ**), napíše jméno a dá **Založit nový kód**. Dostane **kód ze 4 číslic**.
+- Každý klikne na **Ano** (nebo **SOUBOJ**) a napíše své jméno.
+- **Zakladatel** dá **Nová hra** a hned uvidí **kód ze 4 číslic**, který nadiktuje ostatním.
   Pak si v klidu vybere bručouna a příklady. Souboj začne, až zmáčkne **Ano**: jemu hned a ostatním se nabídne.
-- Ostatní napíšou jméno a kód a dají **Připojit se**.
+- Ostatní dají **Připojit se ke hře** a napíšou kód. Po 4. číslici se připojí sami.
 - Kód platí **celou dobu**. Pod jedním kódem se dá odehrát kolik soubojů chcete, kód se nemění.
 - **Jen zakladatel** určuje, co se bude počítat (bručoun, počet příkladů, číslice, zápis), a **jen on spouští souboje**:
   po dohrání klikne na **Ano** (nebo **Další souboj**). Ostatním se nový souboj nabídne sám.
