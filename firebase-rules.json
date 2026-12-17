@@ -49,6 +49,12 @@
         "host": {
           ".write": "data.parent().child('t').exists() && !data.parent().child('konec').exists()",
           ".validate": "newData.isString() && (newData.val() == newData.parent().child('zal').val() || newData.parent().child('hraci').child(newData.val()).exists())"
+        },
+        "live": {
+          "$pid": {
+            ".write": "root.child('souboje').child($kod).child('hraci').child($pid).exists() && !root.child('souboje').child($kod).child('konec').exists()",
+            ".validate": "newData.hasChildren(['k', 'st']) && newData.child('ans').val().length <= 30"
+          }
         }
       }
     }

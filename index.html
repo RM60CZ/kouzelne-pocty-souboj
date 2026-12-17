@@ -213,7 +213,8 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .box .dres{width:100%;font-variant-numeric:tabular-nums}.box .dres th{font-size:12px;color:var(--muted);padding:4px 8px;border-bottom:2px solid var(--line);text-align:right}.box .dres th:nth-child(2),.box .dres td:nth-child(2){text-align:left}
 .box .dres td{border-bottom:1px solid var(--line);font-weight:800}.box .dres tr.me td{background:color-mix(in srgb,var(--sun) 22%,transparent)}.box .dres tr.vz td{color:var(--muted);font-weight:700}
 .box .dres td.p1{color:var(--sun)}.dlive:empty{display:none}.dlive .dres{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.dlive .dres th{font-size:12px;color:var(--muted);padding:2px 6px;border-bottom:2px solid var(--line);text-align:right;white-space:nowrap}.dlive .dres td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right;font-weight:800;white-space:nowrap}.dlive .dres th:nth-child(2),.dlive .dres td:nth-child(2){text-align:left}.dlive .dres tr.me td{background:color-mix(in srgb,var(--sun) 22%,transparent)}.dlive .dres tr.vz td{color:var(--muted);font-weight:700}.dlive .dres td.p1{color:var(--sun)}.dlive .dwait{margin:6px 0 0;font-size:14px}.dlive .dm{display:none}.dlive h3.fin{margin:2px 0;font:800 18px "Baloo 2",sans-serif;color:var(--green);text-align:center}
-.box h3.fin{margin:6px 0 0;font:800 22px "Baloo 2",sans-serif;color:var(--green)}.dwait{color:var(--muted);font-weight:700}.box .dform{display:grid;gap:6px;justify-items:center;margin:10px 0}.box .dform .btn{margin:0}.box .kchk{display:flex;gap:10px;align-items:flex-start;text-align:left;margin:12px auto;max-width:420px;font-weight:700}.box .kchk input{width:22px;height:22px;flex:none}.box .drow{grid-auto-flow:column;justify-content:center;gap:12px}.box .dcodein{font-size:30px;letter-spacing:8px;text-align:center;width:6em}.box.dbox{max-width:min(640px,100%)}.box .dm{color:var(--muted);font-weight:700;font-size:14px}
+.box h3.fin{margin:6px 0 0;font:800 22px "Baloo 2",sans-serif;color:var(--green)}.dwait{color:var(--muted);font-weight:700}.box .dform{display:grid;gap:6px;justify-items:center;margin:10px 0}.box .dform .btn{margin:0}.box .kchk{display:flex;gap:10px;align-items:flex-start;text-align:left;margin:12px auto;max-width:420px;font-weight:700}.dwatch{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0;padding:8px 12px;border:2px dashed var(--sun);border-radius:14px;font-weight:700}.dwatch[hidden]{display:none}body.watching .pad{opacity:.45;pointer-events:none}.dwatch .wq{font-size:1.25em}.dwatch .wno{color:var(--coral)}.box .kchk select{margin-top:4px;min-width:12em}
+.box .kchk input{width:22px;height:22px;flex:none}.box .drow{grid-auto-flow:column;justify-content:center;gap:12px}.box .dcodein{font-size:30px;letter-spacing:8px;text-align:center;width:6em}.box.dbox{max-width:min(640px,100%)}.box .dm{color:var(--muted);font-weight:700;font-size:14px}
 .box{background:var(--card);border-radius:24px;padding:24px;max-width:440px;width:100%;text-align:center;border:3px solid var(--line)}
 .box h2{font-size:36px;line-height:1.05;margin:0 0 8px}
 .box .st{font-size:40px;color:var(--sun);letter-spacing:4px}
@@ -239,6 +240,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
     <div class="whob"><span class="who" id="who"></span><button class="endb outb" id="outb">Odhlásit</button><button class="endb outb inb" id="inb">Přihlásit</button></div>
   </div>
   <div class="duelbar" id="duelbar" aria-live="polite"></div>
+  <div class="dwatch" id="dwatch" hidden></div>
 
   <div class="arena img" id="arena">
     <svg class="bg" viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -400,7 +402,7 @@ function render(){
   $('task').style.fontSize=S.started?fit.px+'px':'';
   $('streak').textContent=S.streak>=2?`Série ${S.streak} v řadě`:'';
   $('pad').querySelector('.nevim').textContent=ZK?(S.shown?'DALŠÍ':'VÝSLEDEK'):'NEVÍM';
-  best();
+  best();duelLiveTick();
   $('road').innerHTML=MONS.map((x,i)=>`<button type="button" class="stop${i===S.m?' now':''}" data-i="${i}" aria-pressed="${i===S.m}" title="Koulovat s bručounem ${x.n} (${x.t})"><span class="dot" style="background:${x.c}">${i+1}</span>${x.n}<span class="sg" aria-label="${x.t}">${x.s}</span><span class="st">${S.stars[i]?S.stars[i]+hz(S.pc):''}</span></button>`).join('');
 }
 // ukládá se jen vybraný bručoun; rozehraná sada se po znovunačtení nezachovává
@@ -544,12 +546,12 @@ function lose(){
 }
 function ask(){S.started=false;S.heroSad=S.monSad=false;msg(duelOn()?'Až budeš připravený, klikni na Ano u bručouna.':DUEL&&DUEL.host?'Vyber bručouna a příklady a klikni na Ano: spustíš '+(DUEL.kolo?'další ':'')+'souboj.':DUEL?'Počkej, až zakladatel spustí '+(DUEL.kolo?'další ':'')+'souboj.':'Klikni na Ano: založíš novou hru, nebo se připojíš kódem.')}
 // bez souboje se nehraje: Ano otevře založení / připojení, po dohraném souboji ukáže výsledky
-function begin(){if(S.started)return;if(!duelOn()){if(!busy&&!$('modal').classList.contains('on')){if(DUEL&&DUEL.host&&DUEL.state==='done'&&!DUEL.closed)duelNext();else if(DUEL)duelShow();else duelForm()}return}if(S.over){S=fresh()}if(duelOn()){duelSettings();DUEL.rng=seeded(DUEL.set.seed);duelState('playing')}S.started=true;newFight();newQ();msg('Koulovačka začíná! Napiš výsledek a koule poletí.');render();save()}
+function begin(){if(WATCH)watchSet(null);if(S.started)return;if(!duelOn()){if(!busy&&!$('modal').classList.contains('on')){if(DUEL&&DUEL.host&&DUEL.state==='done'&&!DUEL.closed)duelNext();else if(DUEL)duelShow();else duelForm()}return}if(S.over){S=fresh()}if(duelOn()){duelSettings();DUEL.rng=seeded(DUEL.set.seed);duelState('playing')}S.started=true;newFight();newQ();msg('Koulovačka začíná! Napiš výsledek a koule poletí.');render();save()}
 function close(){$('modal').classList.remove('on');newQ();ask();render();save()}
 
 // zkratka: koule po šaškovi jen na efekt, na nic se nečeká
 function zkBall(){const me=S,spot=spotHero();throwBall(true,28,0,spot).then(()=>{if(S!==me)return;S.heroSad=true;S.monSad=false;S.iceHero=[...(Array.isArray(S.iceHero)?S.iceHero:[]),spot];shake('hero');say('hero');render()})}
-function press(k){
+function press(k){if(WATCH)return;
   if(busy||!S.started||$('modal').classList.contains('on'))return;
   S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}
   // zkratka: první stisk ukáže výsledek a bručoun hodí kouli (bez ztráty života a bez zápisu), druhý dá nový příklad; i takový příklad se počítá do počtu, po posledním sada skončí
@@ -978,12 +980,46 @@ const duelRes=vz=>{const R=S.rec||{q:0,ok1:0,fix:0,nev:0};return{n:DUEL.name,ok1
 // R = jedno dohrané kolo: {kod,pid,name,kolo,set,res,sent}
 async function duelSend(R){if(!R||R.sent)return;
   try{await dbq(R.kod+'/kola/'+R.kolo+'/vysledky/'+R.pid,'PUT',R.res);R.sent=true;duelSave();duelBar()}catch(e){setTimeout(()=>duelSend(R),5000)}}
-function duelSubmit(res,quiet){const D=DUEL;if(!D||D.state!=='playing')return;
+function duelSubmit(res,quiet){const D=DUEL;if(!D||D.state!=='playing')return;duelLiveTick(res.vz?'v':'d',res);
   const R={kod:D.kod,pid:D.pid,name:D.name,kolo:D.kolo,set:D.set,res,sent:false};D.last=R;D.rng=null;histAdd(R);duelState('done');
   duelLive();duelSend(R).then(()=>duelLive())}
 function duelSkip(){const D=DUEL;if(!D||D.state!=='playing')return;
   const R={kod:D.kod,pid:D.pid,name:D.name,kolo:D.kolo,set:D.set,res:{n:D.name,ok1:0,fix:0,nev:0,q:0,pc:D.set.pc,tt:0,vz:false,x:true,t:TS},sent:false};
   D.last=R;D.rng=null;duelState('done');duelLive();duelSend(R).then(()=>duelLive())}
+// ===== SLEDOVÁNÍ: hráč během počítání posílá krátký stav (nejvýš asi jednou za sekundu), Kontrola ho může sledovat =====
+let LVlast='',LVt=0,LVtimer=0,LVo=null;
+function duelLiveTick(st,res){const D=DUEL;if(!D||D.closed||ZK||WREND)return;
+  if(!st&&(D.state!=='playing'||!S.started||!S.q))return;
+  const R=S.rec||{},o={k:D.kolo,st:st||'p',a:S.q?S.q.a:0,b:S.q?S.q.b:0,op:S.q?S.q.op:'+',r:S.q?String(S.q.res):'',ans:S.ans||'',red:!!S.red,ok1:R.ok1||0,fix:R.fix||0,nev:R.nev||0,mhp:S.mhp,hhp:S.hhp,pc:S.pc,ft:Math.round(S.ft/1000)};
+  // konec: poslední stav hry + skutečný výsledek (hra už mezitím připravila novou sadu)
+  if(st&&res&&LVo)Object.assign(o,LVo,{st,ok1:res.ok1,fix:res.fix,nev:res.nev,ft:Math.round(res.tt/1000)});else if(!st)LVo={...o};
+  const j=JSON.stringify(o);
+  if(j===LVlast)return;clearTimeout(LVtimer);
+  const go=()=>{LVlast=j;LVt=Date.now();dbq(D.kod+'/live/'+D.pid,'PUT',{...o,t:TS}).catch(()=>{LVlast=''})};
+  const w=900-(Date.now()-LVt);if(st||w<=0)go();else LVtimer=setTimeout(()=>duelLiveTick(st),w)}
+let WATCH=null,WTimer=0,WREND=false;
+// sledování: místo vlastní hry se na louce a v příkladu ukazuje hra vybraného hráče; vlastní hra mezitím stojí a nejde do ní psát
+function watchSet(pid){WATCH=pid||null;clearTimeout(WTimer);const p=$('dwatch');
+  if(!WATCH){p.hidden=true;p.innerHTML='';document.body.classList.remove('watching');render();clock();if(!S.started&&DUEL)ask();return}
+  document.body.classList.add('watching');p.hidden=false;p.innerHTML='<span class="dm">Načítám…</span>';watchPoll()}
+async function watchPoll(){clearTimeout(WTimer);const D=DUEL,w=WATCH,p=$('dwatch');if(!w||!D||D.closed){watchSet(null);return}
+  let d=null;try{d=await dbq(D.kod)}catch(e){}
+  if(WATCH!==w)return;
+  if(d){const h=(d.hraci||{})[w],L=(d.live||{})[w],k=d.kola&&d.kola[d.kolo],n=h?esc(h.n):'?';let t;
+    const on=h&&L&&k&&L.k===d.kolo;
+    if(!h)t='už není ve hře';
+    else if(!on)t=h.pryc?'odešel ze hry':'zatím nehraje, čeká na souboj';
+    else t=(L.st==='d'?'dopočítal(a) · ':L.st==='v'?'vzdal(a) se · ':'počítá · ')+`napoprvé ${L.ok1}, opraveno ${L.fix}, NEVÍM ${L.nev} · ${mmss(L.ft*1000)}`;
+    p.innerHTML=`<span>👁 Sleduješ hru: <b>${n}</b>${d.kolo?' · '+d.kolo+'. souboj':''}</span><span>${t}</span><button class="gbtn" id="wX">Zpět na moji hru</button>`;
+    $('wX').onclick=()=>watchSet(null);
+    // vykreslení cizí hry přes dočasný stav; vlastní stav se hned vrátí
+    const keep=S;WREND=true;
+    try{S={...keep,m:k?k.m:keep.m,d1:k?k.d1:keep.d1,d2:k?k.d2:keep.d2,lay:k?k.lay:keep.lay,pc:on?L.pc:(k?k.pc:keep.pc),
+        mhp:on?L.mhp:(k?k.pc:keep.pc),hhp:on?L.hhp:LIVES[k?k.pc:keep.pc],q:on?{a:L.a,b:L.b,op:L.op,res:L.r||'0'}:keep.q,ans:on?L.ans||'':'',red:on&&!!L.red,
+        started:on&&L.st==='p',done:on&&L.st!=='p',over:false,gone:false,again:false,heroSad:false,monSad:false,iceHero:[],iceMon:[],streak:0,shown:false,ft:on?L.ft*1000:0,qt:0};
+      render();clock();msg(!on?`${n} zatím nehraje.`:L.st==='p'?`${n} počítá ${Math.min(L.pc,L.pc-L.mhp+1)}. příklad z ${L.pc}.`:`${n} má dopočítáno.`)}
+    finally{S=keep;WREND=false}}
+  WTimer=setTimeout(watchPoll,1000)}
 // zápis při zavírání stránky: jednoduchý POST (bez předběžného dotazu CORS), aby ho prohlížeč stihl odeslat
 function bye(path){try{fetch(DB+'/souboje/'+path+'.json?x-http-method-override=PUT',{method:'POST',body:JSON.stringify(TS),keepalive:true}).catch(()=>{})}catch(e){}}
 // zakladatel ukončí souboj (tlačítkem nebo zavřením stránky): skončí všem
@@ -993,11 +1029,11 @@ function duelGone(){const D=DUEL;if(!D||D.host||D.closed||D.gone)return;D.gone=t
   bye(D.kod+'/hraci/'+D.pid+'/pryc')}
 addEventListener('pagehide',()=>{duelEnd();duelGone()});
 // ostatní: zakladatel souboj ukončil; kdo čeká nebo počítá, tomu hra skončí; výsledky dohraných kol zůstanou v Mých soubojích
-function duelClosed(){const D=DUEL;if(!D||D.closed||D.host)return;D.closed=true;ZK=false;
+function duelClosed(){const D=DUEL;if(!D||D.closed||D.host)return;D.closed=true;ZK=false;watchSet(null);
   DUEL=null;duelSave();duelBar();busy=false;S.started=false;S=fresh();newQ();ask();render();save();
   modal(`<h2>Hra skončila</h2><p>Kód ${D.kod} je ukončený. Pod tímto kódem se už nehraje.</p><p class="dm">Výsledky dohraných soubojů najdeš v Mých soubojích.</p><button class="btn" id="dX">Rozumím</button>`);
   $('dX').onclick=()=>$('modal').classList.remove('on')}
-function duelLeave(){if(DUEL&&DUEL.state==='playing')return;ZK=false;duelEnd();duelGone();DUEL=null;duelSave();duelBar();$('modal').classList.remove('on');
+function duelLeave(){if(DUEL&&DUEL.state==='playing')return;ZK=false;watchSet(null);duelEnd();duelGone();DUEL=null;duelSave();duelBar();$('modal').classList.remove('on');
   S=fresh();newQ();ask();render();save()}
 function duelLock(){if(!duelLocked())return false;render();msg(DUEL.host?'Během souboje se nastavení ani bručoun měnit nedá. Změníš je po dohrání, před dalším soubojem.':'Bručouna a příklady vybírá zakladatel.','bad');return true}
 // zakladatel: další kolo s tím, co má právě nastavené
@@ -1032,7 +1068,7 @@ setInterval(async()=>{const D=DUEL;if(!D||D.closed||document.hidden)return;let d
   if(d&&d.t&&!d.konec&&typeof d.host==='string'){const h=d.host===D.pid;if(h!==D.host){D.host=h;duelSave();duelBar();render();
     if(!S.started&&!busy){ask();msg(h?'Hru zase řídíš ty: vybíráš bručouna a spouštíš souboje.':'Hru teď řídí někdo jiný. Hraješ jako účastník.','ok')}}}
   if(!d||d.konec||!d.t){duelClosed();return}
-  if(d.hraci&&$('dpl'))$('dpl').textContent=Object.values(d.hraci).map(x=>x.n).join(', ');
+  if(d.hraci&&$('dpl'))$('dpl').textContent=Object.values(d.hraci).filter(x=>!x.pryc).map(x=>x.n).join(', ');
   // další kolo: přepne se, až dítě dopočítá (nebo ještě nezačalo); rozehrané kolo se dopočítá
   const k=d.kola&&d.kola[d.kolo];
   if(d.kolo>D.kolo&&k&&D.state!=='playing'&&!busy&&!S.started){D.kolo=d.kolo;D.set=setOf(k);duelState('wait');duelSettings();newQ();ask();render();save();
@@ -1140,8 +1176,9 @@ $('hero').addEventListener('dblclick',e=>{if(!e.ctrlKey||!DUEL||DUEL.closed||bus
   $('kX').onclick=()=>$('modal').classList.remove('on');$('kPw').focus()});
 async function ktrlMenu(){const D=DUEL;if(!D)return;let d=null;try{d=await dbq(D.kod)}catch(e){}
   const zal=d&&d.zal,mine=zal===D.pid;
-  modal(`<h2>Kontrola</h2><p class="dm">Kód ${D.kod}</p><label class="kchk"><input type="checkbox" id="kHost"${D.host?' checked':''}${mine||!zal?' disabled':''}><span><b>Kontrola</b><br><span class="dm">Hru řídím já: bručoun, příklady, spouštění a ukončení.</span></span></label><label class="kchk"><input type="checkbox" id="kVys"${ZK?' checked':''}><span><b>Výsledek</b><br><span class="dm">Místo NEVÍM je tlačítko VÝSLEDEK. Nic se nezapisuje a v pořadí nejsem.</span></span></label><p class="dwait" id="kMsg"></p><button class="btn" id="kX">Zavřít</button>`);
+  modal(`<h2>Kontrola</h2><p class="dm">Kód ${D.kod}</p><label class="kchk"><input type="checkbox" id="kHost"${D.host?' checked':''}${mine||!zal?' disabled':''}><span><b>Kontrola</b><br><span class="dm">Hru řídím já: bručoun, příklady, spouštění a ukončení.</span></span></label><label class="kchk"><input type="checkbox" id="kVys"${ZK?' checked':''}><span><b>Výsledek</b><br><span class="dm">Místo NEVÍM je tlačítko VÝSLEDEK. Nic se nezapisuje a v pořadí nejsem.</span></span></label><div class="kchk"><span><b>Sledovat hru</b><br><select class="gin" id="kWatch"><option value="">${esc(D.name)} (moje hra)</option>${Object.entries((d&&d.hraci)||{}).filter(([id,h])=>id!==D.pid&&!h.pryc).map(([id,h])=>`<option value="${id}"${id===WATCH?' selected':''}>${esc(h.n)}</option>`).join('')}</select></span></div><p class="dwait" id="kMsg"></p><button class="btn" id="kX">Zavřít</button>`);
   if(!zal)$('kMsg').textContent='Tento kód převzít nejde.';
+  $('kWatch').onchange=e=>{watchSet(e.target.value);$('kMsg').textContent=e.target.value?'Místo tvé hry teď vidíš hru vybraného hráče.':'Vidíš zase svoji hru.'};
   $('kVys').onchange=e=>{ZK=e.target.checked;render();$('kMsg').textContent=ZK?'Výsledek je zapnutý: tvoje hra se nikam nezapíše.':'Výsledek je vypnutý: hraješ zase normálně.'};
   $('kX').onclick=()=>$('modal').classList.remove('on');
   $('kHost').onchange=async e=>{const on=e.target.checked;e.target.disabled=true;
