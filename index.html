@@ -305,8 +305,8 @@ const MONS=[
   {n:'Půlík',c:'#8a63d2',f:'half',o:['/'],s:':',t:'dělení'},
   {n:'Šutrák',c:'#9c7a5b',f:'rock',o:['+','-','*'],s:'?',t:'překvapení: sčítání, odčítání i násobení'}
 ];
-// životy šaška podle počtu příkladů: každé NEVÍM bere jeden, bez životů se vzdá a sada se nezapíše
-const LIVES={5:3,10:6,15:8};
+// životy šaška = počet příkladů: každé NEVÍM bere jeden, odpočítává se až do 0; bez životů (NEVÍM u všech příkladů) se vzdá
+const LIVES={5:5,10:10,15:15};
 // počet příkladů v sadě: každý má vlastní výsledky, hvězdičky i pořadí (15 zlatá, 10 stříbrná, 5 jen obrys)
 const PCS=[15,10,5],PCN={15:'zlatá',10:'stříbrná',5:'obrys'};
 const pcOf=e=>e.pc===5||e.pc===10?e.pc:15; // starší záznamy bez počtu jsou z doby, kdy bylo příkladů vždy 15
@@ -489,9 +489,11 @@ function walk(out,done){
     el.getAnimations().forEach(x=>x.cancel());delete el.dataset.anim;el.innerHTML=monSVG(m,S.monSad);done&&done()
   })();
 }
-function runAway(){busy=true;const el=$('mon');msg(`${MONS[S.m].n} se ti klaní.`,'ok');
+function runAway(){busy=true;const el=$('mon');
+  // vyhodnocení (čas, hvězdičky, výsledek souboje) hned po posledním příkladu, ještě než se bručoun ukloní a odejde
+  const t=win();msg(`${MONS[S.m].n} se ti klaní. ${t}`,'ok');
   // poražený bručoun se nejdřív ukloní šaškovi, pak odejde
-  el.dataset.anim='1';el.classList.add('bow');setTimeout(()=>{el.classList.remove('bow');walk(true,()=>{S.iceMon=[];save();busy=false;msg(`${MONS[S.m].n} odešel!`,'ok');win()})},RM?0:1500)}
+  el.dataset.anim='1';el.classList.add('bow');setTimeout(()=>{el.classList.remove('bow');walk(true,()=>{S.iceMon=[];save();busy=false;nextGame(`${MONS[S.m].n} odešel! ${t}`)})},RM?0:1500)}
 const chyb=n=>n+' '+(n===1?'chyba':n>=2&&n<=4?'chyby':'chyb');
 function newFight(){PEND={};S.rec={q:0,ok1:0,fix:0,nev:0}}
 // ohňostroj: malý po dohrané sadě, velký při zařazení mezi 5 nejlepších
@@ -515,14 +517,15 @@ function fireworks(big){
     requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
+// vyhodnotí dohranou sadu a vrátí text výsledku; nová hra se nabídne až po odchodu bručouna (runAway)
 function win(){
-  if(ZK){if(DUEL&&DUEL.state==='playing')duelSkip();PEND={};fireworks(true);nextGame(`${MONS[S.m].n} odešel! Výsledek: nic se nezapsalo.`);return}
+  if(ZK){if(DUEL&&DUEL.state==='playing')duelSkip();PEND={};fireworks(true);return'Výsledek: nic se nezapsalo.'}
   const dres=DUEL&&DUEL.state==='playing'?duelRes(false):null;
   const R=S.rec,s=R.ok1;S.stars[S.m]=Math.max(S.stars[S.m]||0,s);saveStars();
   const top=false;fireworks(true);
-  // bez okna a bez čekání: výsledek je ve zprávě pod loukou a hra hned nabídne „Nová hra? Ano!“
-  nextGame(`${MONS[S.m].n} odešel! Hvězdičky: ${s} z ${R.q}, ${R.nev?'NEVÍM '+R.nev+'×':'bez chyby'}, ${secs(S.ft/Math.max(1,R.q))} na příklad.${top?' Nový výsledek mezi 5 nejlepšími!':''}`);
   if(dres)duelSubmit(dres);
+  // bez okna a bez čekání: výsledek je ve zprávě pod loukou a po odchodu bručouna hra nabídne „Nová hra? Ano!“
+  return`Hvězdičky: ${s} z ${R.q}, ${R.nev?'NEVÍM '+R.nev+'×':'bez chyby'}, ${secs(S.ft/Math.max(1,R.q))} na příklad.${top?' Nový výsledek mezi 5 nejlepšími!':''}`;
 }
 function nextGame(t){S=fresh();S.again=true;S.gone=false;close();msg(t,'ok');busy=true;
   // kdo klikl na Ano ještě během příchodu bručouna, tomu už hra běží a nesmí se zastavit
@@ -721,7 +724,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <div class="hsg"><span><b>+</b>sčítání</span><span><b>−</b>odčítání</span><span><b>±</b>obojí</span><span><b>×</b>násobení</span><span><b>:</b>dělení</span><span><b>?</b>směs</span></div></li>
 <li>V každém souboji dostanou všichni <b>úplně stejné příklady</b>. Začni, kdy chceš: klikni na <b>Ano!</b> u bručouna.</li>
 <li><b>Napiš výsledek</b> tlačítky nebo na klávesnici. Když je správně, poletí sněhová koule na bručouna. Když se spleteš, výsledek oprav.</li>
-<li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život. Když přijde o všechny (při 5 příkladech 3, při 10 6, při 15 8), vzdá se.</li>
+<li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život. Životů má tolik, kolik je příkladů; odpočítávají se až do 0. Když přijde o všechny, vzdá se.</li>
 <li>Až dopočítáš, uvidíš <b>výsledky ostatních</b>. Kdo ještě počítá, je vidí až potom. Pořadí: nejvíc příkladů napoprvé, pak méně NEVÍM, pak kratší čas.</li>
 <li><b>Moje souboje</b> nahoře ukáže všechny tvoje souboje od otevření stránky i s tvým místem. Po zavření stránky se vynulují, do zařízení se nic neukládá.</li>
 <li>Kdo souboj během počítání ukončí nebo obnoví stránku, v tom souboji se <b>vzdal</b>.</li>
@@ -796,7 +799,7 @@ function start(){
 }
 let taskW=0;const roTask=new ResizeObserver(()=>{const w=$('task').clientWidth;if(S&&S.q&&w!==taskW){taskW=w;render()}});roTask.observe($('task'));let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(S&&S.q&&!$('mon').dataset.anim)render()},150)});
 let lastT=Date.now();
-const ticker=setInterval(()=>{const n=Date.now(),dt=Math.min(n-lastT,1000);lastT=n;if(!S||!S.started||document.hidden||$('gate').classList.contains('on')||$('modal').classList.contains('on'))return;S.qt+=dt;
+const ticker=setInterval(()=>{const n=Date.now(),dt=Math.min(n-lastT,1000);lastT=n;if(!S||!S.started||S.done||S.mhp<=0||document.hidden||$('gate').classList.contains('on')||$('modal').classList.contains('on'))return;S.qt+=dt;
   // nečinnost: bez stisku klávesy se do souboje a tréninku počítá nejvýš 60 s
   S.idle=(S.idle||0)+dt;if(S.idle<=IDLE){S.ft+=dt;trainAdd(dt)}else if(!S.idleMsg&&!ZK){S.idleMsg=true;msg('Stopky souboje stojí, dlouho se nic neděje. Napiš výsledek a pokračuj.','bad')}
   clock()},200);
