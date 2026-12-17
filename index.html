@@ -992,7 +992,7 @@ addEventListener('pagehide',()=>{duelEnd();duelGone()});
 // ostatní: zakladatel souboj ukončil; kdo čeká nebo počítá, tomu hra skončí; výsledky dohraných kol zůstanou v Mých soubojích
 function duelClosed(){const D=DUEL;if(!D||D.closed||D.host)return;D.closed=true;
   DUEL=null;duelSave();duelBar();busy=false;S.started=false;S=fresh();newQ();ask();render();save();
-  modal(`<h2>Hra skončila</h2><p>Kód ${D.kod} ukončil ten, kdo ho založil. Pod tímto kódem se už nehraje.</p><p class="dm">Výsledky dohraných soubojů najdeš v Mých soubojích.</p><button class="btn" id="dX">Rozumím</button>`);
+  modal(`<h2>Hra skončila</h2><p>Kód ${D.kod} je ukončený. Pod tímto kódem se už nehraje.</p><p class="dm">Výsledky dohraných soubojů najdeš v Mých soubojích.</p><button class="btn" id="dX">Rozumím</button>`);
   $('dX').onclick=()=>$('modal').classList.remove('on')}
 function duelLeave(){if(DUEL&&DUEL.state==='playing')return;duelEnd();duelGone();DUEL=null;duelSave();duelBar();$('modal').classList.remove('on');
   S=fresh();newQ();ask();render();save()}
