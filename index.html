@@ -542,7 +542,7 @@ function lose(){
   msg('Šašek se vzdává.','bad');render();save();
   setTimeout(()=>{S.overReady=true;render();save()},RM?0:1500);
 }
-function ask(){S.started=false;S.heroSad=S.monSad=false;msg(duelOn()?'Až budeš připravený, klikni na Ano u bručouna.':DUEL&&DUEL.host?'Vyber bručouna a příklady a klikni na Ano: spustíš '+(DUEL.kolo?'další ':'')+'souboj.':DUEL?'Počkej, až zakladatel spustí '+(DUEL.kolo?'další ':'')+'souboj.':'Klikni na Ano: založíš nový kód, nebo se připojíš kódem od kamaráda.')}
+function ask(){S.started=false;S.heroSad=S.monSad=false;msg(duelOn()?'Až budeš připravený, klikni na Ano u bručouna.':DUEL&&DUEL.host?'Vyber bručouna a příklady a klikni na Ano: spustíš '+(DUEL.kolo?'další ':'')+'souboj.':DUEL?'Počkej, až zakladatel spustí '+(DUEL.kolo?'další ':'')+'souboj.':'Klikni na Ano: založíš novou hru, nebo se připojíš kódem.')}
 // bez souboje se nehraje: Ano otevře založení / připojení, po dohraném souboji ukáže výsledky
 function begin(){if(S.started)return;if(!duelOn()){if(!busy&&!$('modal').classList.contains('on')){if(DUEL&&DUEL.host&&DUEL.state==='done'&&!DUEL.closed)duelNext();else if(DUEL)duelShow();else duelForm()}return}if(S.over){S=fresh()}if(duelOn()){duelSettings();DUEL.rng=seeded(DUEL.set.seed);duelState('playing')}S.started=true;newFight();newQ();msg('Koulovačka začíná! Napiš výsledek a koule poletí.');render();save()}
 function close(){$('modal').classList.remove('on');newQ();ask();render();save()}

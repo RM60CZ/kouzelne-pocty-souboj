@@ -1,6 +1,6 @@
 # Kouzelné počty – souboj
 
-Souboj ve stylu [Kouzelných počtů](https://rm60cz.github.io/kouzelne-pocty/): víc dětí, každé na svém zařízení,
+Souboj ve stylu [Kouzelných počtů](https://rm60cz.github.io/kouzelne-pocty/): víc hráčů, každý na svém zařízení,
 počítá úplně stejné příklady. Žádné přihlašování, PINy ani ukládání: stačí jméno a kód.
 
 ## Jak to funguje
@@ -49,4 +49,4 @@ Druhého hráče jde vyzkoušet v druhém okně na http://127.0.0.1:5173.
 
 - Na mobilu se konec nemusí odeslat, když zakladatel prohlížeč jen „odsune“ v přepínači aplikací.
   Spolehlivé je tlačítko **Ukončit kód**.
-- Šikovný hráč by si cizí výsledky mohl přečíst přes vývojářské nástroje prohlížeče. Pro dětské soutěžení to nevadí.
+- Šikovný hráč by si cizí výsledky mohl přečíst přes vývojářské nástroje prohlížeče. Pro soutěžení pro zábavu to nevadí.
