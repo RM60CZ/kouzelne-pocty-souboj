@@ -1,51 +1,49 @@
 # Kouzelné počty – souboj
 
-Stejná hra jako [Kouzelné počty](https://rm60cz.github.io/kouzelne-pocty/), navíc s tlačítkem **SOUBOJ**:
-víc dětí, každé na svém zařízení, počítá úplně stejné příklady a výsledky ostatních vidí až po dopočítání.
+Souboj ve stylu [Kouzelných počtů](https://rm60cz.github.io/kouzelne-pocty/): víc dětí, každé na svém zařízení,
+počítá úplně stejné příklady. Žádné přihlašování, PINy ani ukládání: stačí jméno a kód.
 
-## Jak souboj funguje
+## Jak to funguje
 
-- Jedno dítě klikne na **SOUBOJ → Založit nový souboj**. Souboj převezme jeho současné nastavení
-  (bručoun, počet příkladů, číslice, zápis) a dostane **kód ze 4 číslic**.
-- Ostatní kliknou na **SOUBOJ**, napíšou jméno a kód a dají **Připojit se**. Nastavení se jim samo přepne.
-- Každý začne, kdy chce (Ano u bručouna). Příklady se losují ze společného „semínka“, takže je mají všichni stejné
-  a ve stejném pořadí.
-- Kdo dopočítá (nebo se šašek vzdá), odešle výsledek a hned uvidí tabulku. Kdo ještě počítá, cizí výsledky nevidí;
-  v tabulce je jen „Ještě počítá: …“ a doplňuje se sama.
-- Pořadí: nejvíc příkladů napoprvé, pak méně NEVÍM, pak kratší čas.
-- Během souboje nejde měnit nastavení ani bručouna. NOVÁ HRA nebo obnovení stránky uprostřed souboje se počítá jako „vzdal se“,
-  aby nešlo příklady zkoušet nanečisto.
-- Souboj platí jeden den, pak se jeho kód může použít znovu.
-- Výsledky, hvězdičky a Trénink se dál ukládají v zařízení jako dřív, souboj je jen přidává.
+- **Zakladatel** klikne na **Ano** (nebo **SOUBOJ**), napíše jméno a dá **Založit nový kód**. Dostane **kód ze 4 číslic**.
+- Ostatní napíšou jméno a kód a dají **Připojit se**.
+- Kód platí **celou dobu**. Pod jedním kódem se dá odehrát kolik soubojů chcete, kód se nemění.
+- **Jen zakladatel** určuje, co se bude počítat (bručoun, počet příkladů, číslice, zápis), a **jen on spouští souboje**:
+  po dohrání klikne na **Další souboj** (nebo na Ano). Ostatním se nový souboj nabídne sám.
+- V každém souboji mají všichni stejné příklady ve stejném pořadí (losují se ze společného „semínka“).
+- **Pořadí** je přímo na stránce a doplňuje se, jak kdo dopočítá. Kdo ještě počítá, pořadí nevidí.
+  Až dopočítá (nebo se vzdá) poslední, všichni vidí **konečné pořadí**.
+  Řadí se podle počtu příkladů napoprvé, pak méně NEVÍM, pak kratšího času.
+- **Moje souboje** ukáže všechny souboje od otevření stránky i s místem. Po zavření stránky se vynulují.
+- Když zakladatel dá **Ukončit kód** nebo zavře stránku, hra skončí všem a pod tímto kódem se už nehraje.
+  Kdo zrovna počítá, tomu hra také skončí.
+- Hráč může odejít tlačítkem **Odejít**. Kdo uprostřed počítání dá NOVÁ HRA nebo obnoví stránku, v tom souboji se vzdal.
+- Do zařízení se ukládá jen rozehraný souboj (pojistka proti obnovení stránky), nic jiného.
 
 ## Server: Firebase Realtime Database (zdarma)
 
-Hra sama běží na GitHub Pages. Výsledky souboje se ukládají do Firebase Realtime Database v bezplatném tarifu Spark
-(bez platební karty; 1 GB dat a 100 současných připojení, pro třídu víc než dost).
+Hra sama běží na GitHub Pages. Souboje se ukládají do Firebase Realtime Database v bezplatném tarifu Spark
+(bez platební karty; 1 GB dat a 100 současných připojení).
 
-Hotový projekt: `kouzelne-pocty-souboj`, databáze `https://kouzelne-pocty-souboj-default-rtdb.europe-west1.firebasedatabase.app` (Belgie).
+Projekt: `kouzelne-pocty-souboj`, databáze `https://kouzelne-pocty-souboj-default-rtdb.europe-west1.firebasedatabase.app` (Belgie).
 
-Jak se nastavoval (kdyby bylo potřeba znovu):
+Data: `souboje/<kód>` = `{t, by, kolo, kola: {1: {m, d1, d2, lay, pc, seed, t, vysledky: {...}}, 2: ...}, hraci: {...}, konec}`.
 
-1. Otevři https://console.firebase.google.com a přihlas se Google účtem.
-2. **Vytvořit projekt** (název např. `kouzelne-pocty-souboj`). Google Analytics můžeš vypnout.
-3. Vlevo **Sestavení → Realtime Database → Vytvořit databázi**. Umístění **Belgie (europe-west1)**,
-   režim **uzamčený** (locked mode).
-4. Záložka **Pravidla**: smaž, co tam je, vlož celý obsah souboru `firebase-rules.json` a klikni **Publikovat**.
-5. Záložka **Data**: nahoře je adresa databáze. Je doplněná v `index.html` v řádku `const DB_URL=...`
+Pravidla (`firebase-rules.json`, vkládají se v konzoli Firebase: Realtime Database → Pravidla → Publikovat) dovolují:
+- založit kód, jen když je volný, ukončený, nebo starší než den;
+- přidat hráče, nový souboj a výsledek, každé jen jednou a jen dokud kód není ukončený;
+- zapsat konec jen jednou. Číst celý seznam kódů nejde.
 
-Žádné heslo ani klíč do hry nepatří, pravidla dovolují jen zakládat souboje, přidávat hráče a jednou zapsat výsledek.
+Žádné heslo ani klíč do hry nepatří.
 
 ## Zkoušení v počítači
 
 `node test-server.js` a otevřít http://localhost:5173. Zkušební server napodobuje Firebase (data jen v paměti).
 S adresou http://localhost:5173/?firebase hra i v počítači mluví se skutečnou databází.
-Druhého hráče jde vyzkoušet v druhém okně na http://127.0.0.1:5173 (má vlastní úložiště).
+Druhého hráče jde vyzkoušet v druhém okně na http://127.0.0.1:5173.
 
 ## Poznámky
 
-- Hra je na stejné adrese `rm60cz.github.io` jako původní Kouzelné počty, proto sdílí i jejich data v prohlížeči:
-  stejné děti s PINy, rodičovský kód, výsledky i Trénink.
+- Na mobilu se konec nemusí odeslat, když zakladatel prohlížeč jen „odsune“ v přepínači aplikací.
+  Spolehlivé je tlačítko **Ukončit kód**.
 - Šikovný hráč by si cizí výsledky mohl přečíst přes vývojářské nástroje prohlížeče. Pro dětské soutěžení to nevadí.
-- Přihlašování dětí, rodičovský režim, centrální kódy a zkratka fungují stejně jako v původní hře
-  (zkratka je během souboje vypnutá).

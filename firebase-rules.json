@@ -3,19 +3,44 @@
     "souboje": {
       "$kod": {
         ".read": "$kod.matches(/^[0-9]{4}$/)",
-        ".write": "$kod.matches(/^[0-9]{4}$/) && (!data.exists() || data.child('t').val() < now - 86400000)",
-        "t": { ".validate": "newData.isNumber()" },
-        "seed": { ".validate": "newData.isNumber()" },
-        "hraci": {
-          "$pid": {
-            ".write": "!data.exists() && root.child('souboje').child($kod).child('seed').exists()",
-            ".validate": "newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 20"
+        ".write": "$kod.matches(/^[0-9]{4}$/) && (!data.exists() || data.child('konec').exists() || data.child('t').val() < now - 86400000) && newData.child('t').val() == now && !newData.child('konec').exists() && !newData.child('hraci').exists()",
+        ".validate": "newData.hasChildren(['t', 'by', 'kolo', 'kola'])",
+        "t": {
+          ".validate": "newData.isNumber()"
+        },
+        "by": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "kolo": {
+          ".write": "data.parent().child('t').exists() && !data.parent().child('konec').exists()",
+          ".validate": "newData.isNumber() && newData.parent().child('kola').child(newData.val() + '').exists()"
+        },
+        "konec": {
+          ".write": "!data.exists() && data.parent().child('t').exists()",
+          ".validate": "newData.isNumber()"
+        },
+        "kola": {
+          "$n": {
+            ".write": "!data.exists() && data.parent().parent().child('t').exists() && !data.parent().parent().child('konec').exists()",
+            "seed": {
+              ".validate": "newData.isNumber()"
+            },
+            "vysledky": {
+              "$pid": {
+                ".write": "!data.exists() && root.child('souboje').child($kod).child('hraci').child($pid).exists() && !root.child('souboje').child($kod).child('konec').exists()",
+                ".validate": "newData.hasChildren(['n', 'ok1', 'q', 'tt'])"
+              }
+            }
           }
         },
-        "vysledky": {
+        "hraci": {
           "$pid": {
-            ".write": "!data.exists() && root.child('souboje').child($kod).child('hraci').child($pid).exists()",
-            ".validate": "newData.hasChildren(['n', 'ok1', 'q', 'tt'])"
+            ".write": "!data.exists() && root.child('souboje').child($kod).child('t').exists() && !root.child('souboje').child($kod).child('konec').exists()",
+            ".validate": "newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 20",
+            "pryc": {
+              ".write": "!data.exists() && data.parent().exists()",
+              ".validate": "newData.isNumber()"
+            }
           }
         }
       }

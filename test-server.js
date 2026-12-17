@@ -14,12 +14,17 @@ http.createServer((q,r)=>{
     let b='';q.on('data',c=>b+=c);q.on('end',()=>{
       r.setHeader('Content-Type','application/json');
       if(q.method==='GET'){const v=at(parts);return r.end(JSON.stringify(v===undefined?null:v))}
-      if(q.method==='PUT'){
-        // stejná pravidla jako firebase-rules.json: výsledek a hráč jdou zapsat jen jednou; souboj přepsat, jen když je starší než den
+      if(q.method==='PUT'||(q.method==='POST'&&/x-http-method-override=PUT/.test(q.url))){
+        // stejná pravidla jako firebase-rules.json: hráč, souboj, výsledek a konec jdou zapsat jen jednou; kód přepsat, jen když je ukončený nebo starší než den
         const old=at(parts);
         if(parts[0]!=='souboje'||!/^\d{4}$/.test(parts[1]||'')){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
-        if(parts.length===2&&old&&old.t>Date.now()-86400000){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
-        if(parts.length===4&&(old!==undefined||!at(parts.slice(0,2)))){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
+        const room=at(parts.slice(0,2));
+        if(parts.length===2&&old&&old.t>Date.now()-86400000&&!old.konec){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
+        if(parts.length>2&&room&&room.konec&&parts[parts.length-1]!=='pryc'){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
+        if(parts.length>2&&!room){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
+        const once=parts.includes('hraci')||parts.includes('vysledky')||parts[2]==='konec'||(parts[2]==='kola'&&parts.length===4);
+        if(once&&old!==undefined){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
+        if(parts[2]==='kola'&&parts[4]==='vysledky'&&!(room.hraci||{})[parts[5]]){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
         const v=sv(JSON.parse(b||'null'));put(parts,v);return r.end(JSON.stringify(v))}
       r.writeHead(405);r.end('{}')});
     return}
