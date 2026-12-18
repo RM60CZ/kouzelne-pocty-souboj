@@ -25,7 +25,10 @@ http.createServer((q,r)=>{
         const once=parts.includes('hraci')||parts.includes('vysledky')||parts[2]==='konec'||(parts[2]==='kola'&&parts.length===4);
         if(once&&old!==undefined){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
         if(parts[2]==='kola'&&parts[4]==='vysledky'&&!(room.hraci||{})[parts[5]]){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
-        const v=sv(JSON.parse(b||'null'));put(parts,v);return r.end(JSON.stringify(v))}
+        const v=sv(JSON.parse(b||'null'));
+        // chat: zprávu smí zapsat jen hráč pod tímto kódem, nejvýš 200 znaků, každá jen jednou
+        if(parts[2]==='chat'&&(parts.length!==4||old!==undefined||!v||!(room.hraci||{})[v.pid]||typeof v.m!=='string'||!v.m.length||v.m.length>200)){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
+        put(parts,v);return r.end(JSON.stringify(v))}
       r.writeHead(405);r.end('{}')});
     return}
   let f=path.join(ROOT,u.endsWith('/')?u+'index.html':u);

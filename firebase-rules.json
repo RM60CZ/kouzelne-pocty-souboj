@@ -50,6 +50,12 @@
           ".write": "data.parent().child('t').exists() && !data.parent().child('konec').exists()",
           ".validate": "newData.isString() && (newData.val() == newData.parent().child('zal').val() || newData.parent().child('hraci').child(newData.val()).exists())"
         },
+        "chat": {
+          "$id": {
+            ".write": "!data.exists() && newData.exists() && root.child('souboje').child($kod).child('t').exists() && !root.child('souboje').child($kod).child('konec').exists() && root.child('souboje').child($kod).child('hraci').child(newData.child('pid').val() + '').exists()",
+            ".validate": "$id.length <= 40 && newData.hasChildren(['n', 'pid', 'm', 't']) && newData.child('n').isString() && newData.child('n').val().length <= 20 && newData.child('pid').isString() && newData.child('m').isString() && newData.child('m').val().length >= 1 && newData.child('m').val().length <= 200 && newData.child('t').val() == now"
+          }
+        },
         "live": {
           "$pid": {
             ".write": "root.child('souboje').child($kod).child('hraci').child($pid).exists() && !root.child('souboje').child($kod).child('konec').exists()",

@@ -208,6 +208,15 @@ body.idleq #task{visibility:hidden}
 /* souboj je připravený: START bliká, dokud ho hráč nezmáčkne */
 @keyframes startBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.08)}}
 #yes.blink{animation:startBlink 1s ease-in-out infinite}
+/* chat hráčů pod jedním kódem */
+.chat{margin-top:12px}.chat[hidden]{display:none}.chat h4{margin:0 0 8px}
+.chlist{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.chlist p{margin:0;padding:5px 10px;border-radius:10px;background:var(--bg);overflow-wrap:anywhere}.chlist p.me{background:color-mix(in srgb,var(--blue) 18%,var(--card))}
+.chlist b{margin-right:6px}.chlist .ct{color:var(--muted);font-size:12px;margin-left:6px}.chlist .ce{color:var(--muted);background:none;padding:0}
+.chform{display:flex;gap:6px}.chform .gbtn{margin:0}
+.chin{flex:1;min-width:0;font:700 16px Nunito,sans-serif;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.chin:disabled,.chform .gbtn:disabled{opacity:.5;cursor:not-allowed}
+.chlock{margin:6px 0 0;color:var(--muted);font-weight:700;font-size:14px}.chlock:empty{display:none}
 /* SOUBOJ: bez přihlašování, Tréninku a rekordů */
 .top .trbx,.top .whob,#best{display:none!important}
 /* SOUBOJ: lišta se stavem souboje a tabulka výsledků */
@@ -293,6 +302,12 @@ body.idleq #task{visibility:hidden}
       <div class="task" id="task" aria-live="polite"></div>
       <div class="pad" id="pad"></div>
     </div>
+  </div>
+  <div class="panel chat" id="chat" hidden>
+    <h4>💬 Chat</h4>
+    <div class="chlist" id="chList" aria-live="polite"></div>
+    <form class="chform" id="chForm"><input class="chin" id="chIn" maxlength="200" autocomplete="off" placeholder="Napiš zprávu…" aria-label="Zpráva do chatu"><button class="gbtn" id="chSend">Poslat</button></form>
+    <p class="chlock" id="chLock"></p>
   </div>
   <p class="note">Stačí napsat výsledek, hra ho zkontroluje sama. Na klávesnici: číslice, Backspace, Esc smaže vše. Do zařízení se nic neukládá, výsledky souboje vidí jen jeho hráči.</p>
 </div>
@@ -746,6 +761,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;
 <li><b>Napiš výsledek</b> tlačítky nebo na klávesnici. Když je správně, poletí sněhová koule na bručouna. Když se spleteš, výsledek oprav.</li>
 <li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život. Životů má tolik, kolik je příkladů; odpočítávají se až do 0. Když přijde o všechny, vzdá se.</li>
 <li>Když půl minuty nic nezmáčkneš, hra se zeptá: <b>Pokračovat</b> (hraješ dál), <b>Nevím</b> (počítá se jako NEVÍM, výsledek se neukáže a přijde další příklad), nebo <b>Vzdávám celou hru</b> (ve výsledcích budeš mít „vzdal se“).</li>
+<li>Pod hrou je <b>chat</b> pro všechny pod stejným kódem. Od stisku „Souboj“ se do něj nepíše, otevře se, až všichni dopočítají nebo se vzdají.</li>
 <li>Až dopočítáš, uvidíš <b>výsledky ostatních</b>. Kdo ještě počítá, je vidí až potom. Pořadí: nejvíc příkladů napoprvé, pak méně NEVÍM, pak kratší čas.</li>
 <li><b>Moje souboje</b> nahoře ukáže všechny tvoje souboje od otevření stránky i s tvým místem. Po zavření stránky se vynulují, do zařízení se nic neukládá.</li>
 <li>Kdo souboj během počítání ukončí nebo obnoví stránku, v tom souboji se <b>vzdal</b>.</li>
@@ -804,6 +820,8 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if($('modal').classList.contains('on')){if(e.key==='Enter'){const b=$('box').querySelector('button');if(b){e.preventDefault();b.click()}}return}
   if($('gate').classList.contains('on')){gateKey(e);return}
+  // psaní do chatu (a jiných polí) hru neovládá
+  if(e.target&&e.target.closest&&e.target.closest('input,textarea,select'))return;
   const n=digit(e);if(n!=null){e.preventDefault();press(n)}
   else if(e.key==='Backspace'){e.preventDefault();press('del')}
   else if(e.key==='Delete'||e.key==='Escape')press('clr');
@@ -1073,13 +1091,38 @@ async function duelNext(){const D=DUEL;if(!D||!D.host||D.closed||D.state!=='done
   D.kolo=kolo;D.set=set;duelState('wait');duelSettings();newQ();ask();render();save();
   msg(`${kolo}. souboj je připravený: ${MONS[set.m].n}. Stiskněte START a počítejte!`,'ok')}
 
+// ===== CHAT: zprávy hráčů pod jedním kódem (souboje/<kod>/chat); načítá se spolu se stavem hry každé 4 s =====
+// psát se nedá od stisku „Souboj“, dokud všichni (kdo z kódu neodešel) nedopočítají nebo se nevzdají
+var CH=null; // var: chatRender se může zavolat už při načítání stránky (obnovený souboj), dřív než tento řádek
+const chInit=()=>{if(!CH)CH={kod:null,d:null,last:''}};
+function chatBusy(){chInit();const D=DUEL;if(!D)return true;if(D.state==='wait'||D.state==='playing')return true;
+  const d=CH.kod===D.kod?CH.d:null;if(!d||!d.kolo)return false;const k=d.kola&&d.kola[d.kolo];if(!k)return false;
+  const V=k.vysledky||{};return Object.entries(d.hraci||{}).some(([id,h])=>!h.pryc&&!V[id])}
+function chatRender(d){chInit();const D=DUEL,el=$('chat');
+  if(!D||D.closed){el.hidden=true;CH={kod:null,d:null,last:''};return}
+  el.hidden=false;
+  if(d){CH.d=d;CH.kod=D.kod}else if(CH.kod!==D.kod){CH={kod:D.kod,d:null,last:''};dbq(D.kod).then(x=>{if(DUEL===D)chatRender(x)}).catch(()=>{})}
+  const M=Object.values((CH.kod===D.kod&&CH.d&&CH.d.chat)||{}).filter(x=>x&&typeof x.m==='string').sort((a,b)=>(a.t||0)-(b.t||0)).slice(-100);
+  const key=M.length+':'+(M.length?M[M.length-1].t:'');
+  if(key!==CH.last){CH.last=key;const L=$('chList'),down=L.scrollHeight-L.scrollTop-L.clientHeight<40;
+    const tm=t=>t?new Date(t).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'}):'';
+    L.innerHTML=M.length?M.map(x=>`<p class="${x.pid===D.pid?'me':''}"><b>${esc(x.n)}:</b>${esc(x.m)}<span class="ct">${tm(x.t)}</span></p>`).join(''):'<p class="ce">Zatím žádná zpráva.</p>';
+    if(down||M.length&&M[M.length-1].pid===D.pid)L.scrollTop=L.scrollHeight}
+  const lock=chatBusy();$('chIn').disabled=$('chSend').disabled=lock;
+  $('chLock').textContent=lock?'Během souboje se nepíše. Chat se otevře, až všichni dopočítají.':''}
+$('chForm').onsubmit=async e=>{e.preventDefault();const D=DUEL,inp=$('chIn');if(!D||D.closed||chatBusy())return chatRender();
+  const m=inp.value.trim().replace(/\s+/g,' ').slice(0,200);if(!m)return;
+  $('chSend').disabled=true;
+  try{await dbq(D.kod+'/chat/c'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),'PUT',{n:D.name,pid:D.pid,m,t:TS});inp.value='';
+    const d=await dbq(D.kod);if(DUEL===D)chatRender(d)}
+  catch(err){$('chLock').textContent='Zprávu se nepodařilo odeslat. Zkus to znovu.';$('chSend').disabled=false}};
 // pořadí aktuálního (nebo posledního dohraného) souboje přímo na stránce; během počítání skryté
 async function duelLive(d){const el=$('dlive'),D=DUEL,L=D&&D.last;
   if(!D||!L||D.state==='playing'){el.innerHTML='';return}
   if(!d){try{d=await dbq(D.kod)}catch(e){return}}
   if(DUEL!==D||D.last!==L||D.state==='playing'||!d||!d.kola)return;
   el.innerHTML='<h4>Pořadí · '+L.kolo+'. souboj</h4>'+duelTable(d.kola[L.kolo],L,d.hraci,d.kolo)}
-function duelBar(){if(!DUEL||DUEL.state==='playing'||!DUEL.last)$('dlive').innerHTML='';const b=$('duelbar');if(!DUEL){b.classList.remove('on');b.innerHTML='';return}const D=DUEL;b.classList.add('on');
+function duelBar(){chatRender();if(!DUEL||DUEL.state==='playing'||!DUEL.last)$('dlive').innerHTML='';const b=$('duelbar');if(!DUEL){b.classList.remove('on');b.innerHTML='';return}const D=DUEL;b.classList.add('on');
   const st=D.state==='wait'?`<span>Ve souboji: <b id="dpl">${esc(D.name)}</b></span>`:D.state==='playing'?'<span class="dm">Počítáš. Výsledky ostatních uvidíš, až skončíš.</span>':(D.last?`<span>${D.kolo}. souboj dopočítán${!D.last.sent?', odesílám…':''}.</span>`:'')+`<span>Ve hře: <b id="dpl">${esc(D.name)}</b></span>`+(D.host?`<span class="dm">${hostTxt()}</span>`:`<span class="dm">Počkej, až zakladatel spustí ${D.kolo?'další ':''}souboj.</span>`);
   b.innerHTML=`<span>⚔ Kód <span class="dk">${D.kod}</span></span>${D.set&&D.kolo?`<span class="dm">${D.kolo}. souboj: ${esc(duelDesc(D.set))}</span>`:''}${st}`+
     (D.state==='done'&&D.last?'<button class="gbtn" id="dShow">Výsledky</button>':'')+
@@ -1093,7 +1136,7 @@ function duelLeaveAsk(){if(!DUEL)return;if(!DUEL.host){duelLeave();return}
 // každé 4 s: kdo je v souboji, jestli nezačalo další kolo a jestli zakladatel souboj neukončil
 setInterval(async()=>{const D=DUEL;if(!D||D.closed||document.hidden)return;let d;try{d=await dbq(D.kod)}catch(e){return}if(DUEL!==D)return;
   // pořadí na stránce: doplňuje se, jak kdo dopočítá; vidí ho jen ten, kdo už souboj dopočítal
-  duelLive(d);
+  duelLive(d);chatRender(d);
   if(d&&d.t&&!d.konec&&typeof d.host==='string'){const h=d.host===D.pid;if(h!==D.host){D.host=h;duelSave();duelBar();render();
     if(!S.started&&!busy){ask();msg(h?'Hru zase řídíš ty: vybíráš bručouna a spouštíš souboje.':'Hru teď řídí někdo jiný. Hraješ jako účastník.','ok')}}}
   if(!d||d.konec||!d.t){duelClosed();return}
