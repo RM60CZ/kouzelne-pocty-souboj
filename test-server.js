@@ -22,7 +22,9 @@ http.createServer((q,r)=>{
         if(parts.length===2&&old&&old.t>Date.now()-86400000&&!old.konec){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
         if(parts.length>2&&room&&room.konec&&parts[parts.length-1]!=='pryc'){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
         if(parts.length>2&&!room){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
-        const once=parts.includes('hraci')||parts.includes('vysledky')||parts[2]==='konec'||(parts[2]==='kola'&&parts.length===4);
+        const once=parts.includes('hraci')||parts.includes('vysledky')||parts[2]==='konec'||(parts[2]==='kola'&&parts.length===4)||(parts[2]==='kola'&&parts[4]==='zrus');
+        // zrušení kola: jen u existujícího kola, jen jednou
+        if(parts[2]==='kola'&&parts[4]==='zrus'&&(parts.length!==5||!at(parts.slice(0,4)))){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
         if(once&&old!==undefined){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
         if(parts[2]==='kola'&&parts[4]==='vysledky'&&!(room.hraci||{})[parts[5]]){r.writeHead(401);return r.end('{"error":"Permission denied"}')}
         const v=sv(JSON.parse(b||'null'));

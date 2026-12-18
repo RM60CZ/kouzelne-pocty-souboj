@@ -25,6 +25,10 @@
             "seed": {
               ".validate": "newData.isNumber()"
             },
+            "zrus": {
+              ".write": "!data.exists() && data.parent().child('seed').exists() && !root.child('souboje').child($kod).child('konec').exists()",
+              ".validate": "newData.val() == now"
+            },
             "vysledky": {
               "$pid": {
                 ".write": "!data.exists() && root.child('souboje').child($kod).child('hraci').child($pid).exists() && !root.child('souboje').child($kod).child('konec').exists()",
