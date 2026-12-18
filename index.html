@@ -238,7 +238,7 @@ body.idleq #task{visibility:hidden}
 .box .dres td{border-bottom:1px solid var(--line);font-weight:800}.box .dres tr.me td{background:color-mix(in srgb,var(--green) 30%,transparent)}.box .dwrap{overflow-x:auto}.box .dres td,.box .dres th{white-space:nowrap}
 .box .lres td{vertical-align:middle}.box .lres .lex{text-align:left;font-size:18px}.box .lres th:nth-child(2){text-align:left}
 .box .lcol{display:inline-grid;justify-items:end;line-height:1.1;font-size:17px}.box .lcol .lres{border-top:2px solid currentColor;min-width:100%;text-align:right}
-.box .lst.ok{color:var(--green)}.box .lst.fix{color:var(--sun)}.box .lst.nev{color:var(--coral)}.box .lst.vz{color:var(--muted)}
+.box .lst.ok{color:var(--green)}.box .lst.fix{color:#e5484d}.box .lfix .lex{color:#e5484d}.box .lst.nev{color:var(--coral)}.box .lst.vz{color:var(--muted)}
 .key:disabled{opacity:.35;cursor:not-allowed}
 #dmBox[hidden]{display:none}
 .top .endb:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
@@ -825,7 +825,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on')&&!$('dName'
 <li>Až dopočítáš, uvidíš <b>výsledky ostatních</b>. Kdo ještě počítá, je vidí až potom. Pořadí: méně NEVÍM, pak kratší čas. Opravený výsledek se počítá stejně jako správný napoprvé.</li>
 <li><b>Moje souboje</b> nahoře ukáže všechny souboje v této hře, poslední nahoře, vždy s celým pořadím všech hráčů, celkovým časem a časem na příklad. Tvůj řádek je zeleně. Až zakladatel hru ukončí, všechno se vynuluje; do zařízení se nic neukládá.</li>
 <li><b>Dělení (Půlík):</b> čísla jsou vždy vedle sebe. V nastavení <b>Desetinná místa</b> se volí 0 (beze zbytku) až 4. Výsledek se píše zkráceně na tolik míst (nezaokrouhluje se), desetinnou čárku píše tlačítko <b>,</b> vlevo od 0. Nula navíc na konci je chyba: 7 : 2 = 3,5, ne 3,50.</li>
-<li><b>SOUBOJ</b> nahoře ukáže tvoje poslední kolo příklad po příkladu: jestli byl OK, Opraveno, NEVÍM nebo Vzdal a jak dlouho trval. Během hry se SOUBOJ ani Moje souboje stisknout nedají.</li>
+<li><b>SOUBOJ</b> nahoře ukáže tvoje poslední kolo příklad po příkladu: vždy se správným výsledkem a s tím, jestli byl OK, Oprava (červeně), NEVÍM nebo Vzdal, a jak dlouho trval. Během hry se SOUBOJ ani Moje souboje stisknout nedají.</li>
 <li>Kdo souboj během počítání ukončí nebo obnoví stránku, v tom souboji se <b>vzdal</b>.</li>
 </ol><button class="btn" id="mHelpOk">Rozumím</button>`,true);
   $('box').classList.add('hlp');$('mHelpOk').onclick=()=>$('modal').classList.remove('on')};
@@ -1329,12 +1329,16 @@ async function histShow(){if(busy||$('modal').classList.contains('on'))return;cl
   const s=$('hsum');if(s&&H.length)s.textContent=`Celkem ${H.length} ${H.length===1?'souboj':H.length<5?'souboje':'soubojů'}, z toho ${wins}× první místo.`}
 $('histb').onclick=()=>{if(!S.started)histShow()};
 // SOUBOJ: moje poslední kolo příklad po příkladu (pod sebou nebo vedle sebe, jak se hrálo), stav a čas u každého
-const LST={ok:['OK','ok'],fix:['Opraveno','fix'],nev:['NEVÍM','nev'],vz:['Vzdal','vz']};
+const LST={ok:['OK','ok'],fix:['Oprava','fix'],nev:['NEVÍM','nev'],vz:['Vzdal','vz']};
+// všechny příklady kola znovu ze semínka (pro zobrazení zbylých příkladů po vzdání)
+function allQ(set){const keep=S;try{S={...S,m:set.m,d1:set.d1,d2:set.d2,dm:set.dm||0};RND=seeded(set.seed);return Array.from({length:set.pc},()=>gen0())}catch(e){return null}finally{RND=Math.random;S=keep}}
 function lastShow(){const D=DUEL,R=D.last,set=R.set,L=R.list||[],v=set.lay==='v'&&set.m!==4,res=R.res;
   const ex=x=>v?`<span class="lcol"><span>${fmt(x.a)}</span><span>${sym[x.op]} ${fmt(x.b)}</span><span class="lres">${fmt(x.res)}</span></span>`:`${fmt(x.a)} ${sym[x.op]} ${fmt(x.b)} = <b>${fmt(x.res)}</b>`;
-  const rest=res.vz?set.pc-L.length:0;
+  // po vzdání se dopočítají i zbylé příklady (stejné semínko jako ve hře), aby byl u každého vidět správný výsledek
+  let all=L.map(x=>x);const rest=res.vz?set.pc-L.length:0;
+  if(rest>0){const G=allQ(set);if(G&&L.every((x,i)=>G[i]&&G[i].a===x.a&&G[i].b===x.b&&G[i].op===x.op))all=all.concat(G.slice(L.length).map(q=>({...q,st:'vz',t:null})))}
   modal(`<h2>${R.kolo}. souboj · moje výsledky</h2><p class="dm">Kód ${R.kod} · ${esc(duelDesc(set))}</p>
-<div class="dwrap"><table class="dres lres${v?' lv':''}"><tr><th>#</th><th>Příklad</th><th>Výsledek</th><th>Čas</th></tr>${L.map((x,i)=>`<tr><td>${i+1}.</td><td class="lex">${ex(x)}</td><td class="lst ${LST[x.st][1]}">${LST[x.st][0]}</td><td>${secs(x.t)}</td></tr>`).join('')}${rest>0?`<tr><td></td><td class="lex">zbylé příklady: ${rest}</td><td class="lst vz">Vzdal</td><td>–</td></tr>`:''}</table></div>
+<div class="dwrap"><table class="dres lres${v?' lv':''}"><tr><th>#</th><th>Příklad</th><th>Výsledek</th><th>Čas</th></tr>${all.map((x,i)=>`<tr class="${x.st==='fix'?'lfix':''}"><td>${i+1}.</td><td class="lex">${ex(x)}</td><td class="lst ${LST[x.st][1]}">${LST[x.st][0]}</td><td>${x.t==null?'–':secs(x.t)}</td></tr>`).join('')}${rest>0&&all.length<set.pc?`<tr><td></td><td class="lex">zbylé příklady: ${rest}</td><td class="lst vz">Vzdal</td><td>–</td></tr>`:''}</table></div>
 <p class="dwait">${res.vz?'Vzdal ses.':`Celkový čas <b>${mmss(res.tt)}</b> · na příklad <b>${secs(res.tt/(res.pc||set.pc))}</b>`} · OK ${res.ok1} · opraveno ${res.fix} · NEVÍM ${res.nev}</p>
 <button class="btn" id="lPor">Pořadí</button><button class="btn" id="lInfo">Kód a hráči</button><button class="btn" id="dX">Zavřít</button>`);
   $('box').classList.add('dbox');
