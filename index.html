@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kouzelné počty – souboj</title>
-<meta name="claude:search" content="Dětská matematická hra: šašek koulovačkou poráží šest bručounů. Každý bručoun má své počty: Mlhoš sčítání, Kapalín odčítání, Bublinec obojí, Trnatka násobení, Půlík dělení beze zbytku a Šutrák mix sčítání, odčítání a násobení. Hráč volí bručouna, zápis vedle sebe nebo pod sebou a počet číslic obou čísel. Sada má 15 příkladů, hvězdička za každý příklad spočítaný napoprvé, tlačítko NEVÍM se počítá jako chyba. U každého nastavení se drží 5 nejlepších výsledků a čas tréninku za posledních 10 dní; tlačítko Trénink ukáže shrnutí pro rodiče: kolik a co trénoval, jakou náročnost zkoušel, co mu jde a co ne. Zasněžená louka, poklona poraženého bručouna, ohňostroj po dohrané sadě.">
+<meta name="claude:search" content="Dětská matematická hra: šašek koulovačkou poráží šest bručounů. Každý bručoun má své počty: Mlhoš sčítání, Kapalín odčítání, Bublinec obojí, Trnatka násobení, Půlík dělení (i se zbytkem, na 0–4 desetinná místa bez zaokrouhlení) a Šutrák mix sčítání, odčítání a násobení. Hráč volí bručouna, zápis vedle sebe nebo pod sebou a počet číslic obou čísel. Sada má 15 příkladů, hvězdička za každý příklad spočítaný napoprvé, tlačítko NEVÍM se počítá jako chyba. U každého nastavení se drží 5 nejlepších výsledků a čas tréninku za posledních 10 dní; tlačítko Trénink ukáže shrnutí pro rodiče: kolik a co trénoval, jakou náročnost zkoušel, co mu jde a co ne. Zasněžená louka, poklona poraženého bručouna, ohňostroj po dohrané sadě.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE  hra pro děti 6–11 let: veselá, jasná, velká tlačítka
    IDEA   souboj na louce: šašek proti bručounům, každé kouzlo je příklad
@@ -136,7 +136,8 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .big.two{display:inline-grid;grid-template-columns:auto auto;text-align:right;font-variant-numeric:tabular-nums;row-gap:.1em}
 .big.two .tl{text-align:left}
 .big.two .rs{grid-column:1;justify-self:end}
-.big{font-size:1em;font-weight:800;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+/* čísla příkladu: tenčí a elegantní, dobře čitelná */
+.big{font-size:1em;font-family:Nunito,system-ui,sans-serif;font-weight:600;line-height:1;letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ph{visibility:hidden;font-style:normal}
 .ans{display:inline-block;min-width:2.2ch;border-bottom:5px solid var(--blue);color:var(--blue)}
 .ans.ok{color:var(--green);border-color:var(--green)}.ans.no{color:var(--coral);border-color:var(--coral);text-decoration:line-through}
@@ -146,14 +147,21 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .clock b{font:800 20px "Baloo 2",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sel{font:800 16px Nunito,sans-serif;min-height:44px;min-width:4.2em;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.pair{display:inline-flex;align-items:center;gap:8px}.sel:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .sets{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
-.col{display:inline-grid;grid-template-columns:auto auto;column-gap:.25em;font-size:1em;font-weight:800;line-height:1.08;text-align:right;font-variant-numeric:tabular-nums;font-family:"Baloo 2",sans-serif}
-.col .rule{grid-column:1/-1;height:5px;background:var(--ink);border-radius:3px;margin:4px 0}
+.col{display:inline-grid;grid-template-columns:auto auto;column-gap:.25em;font-size:1em;font-weight:600;line-height:1.08;text-align:right;font-variant-numeric:tabular-nums;font-family:Nunito,system-ui,sans-serif}
+.col .rule{grid-column:1/-1;height:3px;background:var(--ink);border-radius:3px;margin:4px 0}
 .col .ans{border:0;justify-self:end}
 .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--muted);font-weight:700;margin-top:6px}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .key{min-height:clamp(34px,7.6vh,66px);font-size:clamp(22px,4.4vh,32px);line-height:1;padding:0;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;cursor:pointer}
 .key:active{transform:translateY(2px)}
 .key.del{font-size:22px}
+/* políčko pod 9: vlevo desetinná čárka, vpravo užší ⌫; čárka jen u Půlíka s 1–4 desetinnými místy, jinak je ⌫ široké jako 9 */
+.kpair{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kpair .key{min-width:0}
+.pad:not(.dec) .kpair{grid-template-columns:1fr}.pad:not(.dec) .key[data-k=","]{display:none}
+/* kurzor ve výsledku: klepnutím mezi číslice se dá opravit jen část */
+.ans{cursor:text}.car{display:inline-block;width:0;height:.95em;border-left:3px solid currentColor;margin:0 -1.5px;vertical-align:-.1em;animation:carblink 1s steps(1) infinite}@keyframes carblink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.car{animation:none}}
+.task{flex-direction:column}.dmh{font:700 14px Nunito,sans-serif;color:var(--muted);margin-top:.7em}
 .key.nevim{grid-column:2/4;font-size:clamp(15px,2.8vh,22px);background:var(--coral);color:#fff;border-color:transparent}
 :root[data-theme=light] .play .key.nevim{background:var(--coral);color:#fff;border-color:transparent}
 /* VZDÁVÁM HRU vlevo pod C, NEVÍM široké pod 0 a ⌫; stejně velké, text na dva řádky, aby se vešel */
@@ -320,7 +328,7 @@ body.idleq #task{visibility:hidden}
       <div class="setg">
         <span class="pair"><label for="pc">Počet příkladů</label><select class="sel" id="pc"><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="15">15</option></select></span>
         <span class="pair"><label for="lay">Příklad</label><select class="sel" id="lay"><option value="v">Čísla pod sebou</option><option value="h">Čísla vedle sebe</option></select></span>
-        <span class="pair" id="dmBox"><label for="dm">Desetinná místa</label><select class="sel" id="dm"><option value="0">0 (beze zbytku)</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></span>
+        <span class="pair" id="dmBox"><label for="dm">Desetinná místa</label><select class="sel" id="dm"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></span>
         <div class="dgs">
           <span class="pair"><label for="d1">Číslic prvního čísla</label><select class="sel" id="d1"></select></span>
           <span class="pair"><label for="d2">Číslic druhého čísla</label><select class="sel" id="d2"></select></span>
@@ -341,7 +349,7 @@ body.idleq #task{visibility:hidden}
       </div>
     </div>
   </div>
-  <p class="note">Stačí napsat výsledek, hra ho zkontroluje sama. Na klávesnici: číslice, Backspace, Esc smaže vše. Do zařízení se nic neukládá, výsledky souboje vidí jen jeho hráči.</p>
+  <p class="note">Stačí napsat výsledek, hra ho zkontroluje sama. Do výsledku se dá klepnout a opravit jen část: ⌫ smaže číslici před kurzorem, C celý výsledek. Na klávesnici: číslice, šipky, Backspace, Esc smaže vše. Do zařízení se nic neukládá, výsledky souboje vidí jen jeho hráči.</p>
 </div>
 
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
@@ -393,15 +401,18 @@ const R10=n=>r(10**(n-1),10**n-1);
 // a : b zkráceně na dm desetinných míst, s desetinnou čárkou; nuly na konci se nepíšou (7 : 2 = 3,5; 10 : 3 = 3,33 při 2 místech)
 const divRes=(a,b,dm)=>{let i=Math.floor(a/b),z=a%b,d='';for(let k=0;k<dm&&z;k++){z*=10;d+=Math.floor(z/b);z%=b}d=d.replace(/0+$/,'');return String(i)+(d?','+d:'')};
 const dmNow=()=>isDiv()?(S.dm||0):0;
+// porovnání výsledků: 3,50 = 3,5; ,5 = 0,5; 007 = 7
+const nrm=x=>{x=String(x).replace(/^,/,'0,');if(x.includes(','))x=x.replace(/0+$/,'').replace(/,$/,'');return x.replace(/^0+(?=\d)/,'')};
+// pozice kurzoru ve výsledku; null = za poslední číslicí
+const curPos=()=>S.cur==null?S.ans.length:Math.max(0,Math.min(S.cur,S.ans.length));
 function gen(){if(DUEL&&DUEL.rng&&S.started){RND=DUEL.rng;try{return gen0()}finally{RND=Math.random}}return gen0()}
 function gen0(){
   const op=pick(MONS[S.m].o),d1=S.d1||1,d2=Math.min(S.d2||1,d1,op==='*'&&MONS[S.m].f==='rock'?2:9);
   let a=R10(d1),b=R10(d2);
-  // dělení: dělitel ani podíl nikdy není 1 (žádné 7 : 1 ani 7 : 7); dělitel nejvýš polovina největšího dělence, aby podíl mohl být aspoň 2
-  // desetinná místa (0–4): 0 = beze zbytku; jinak dělenec libovolný a výsledek se zkrátí (ne zaokrouhlí) na daný počet míst, nuly na konci se nepíšou
+  // dělení: jakékoli, i se zbytkem; dělitel není 1 a dělenec je aspoň dvojnásobek dělitele, aby podíl nebyl 0 ani 1
+  // desetinná místa (0–4): výsledek se zkrátí (ne zaokrouhlí) na daný počet míst, při 0 jen celá část (17 : 5 = 3); nuly na konci nevadí
   if(op==='/'){const top=10**d1-1;b=r(Math.max(2,10**(d2-1)),Math.min(10**d2-1,Math.floor(top/2)));const lo=Math.max(2,Math.ceil(10**(d1-1)/b)),hi=Math.floor(top/b);const c=r(lo,hi);
-    const dm=S.dm||0;if(!dm)return{a:b*c,b,op,res:String(c)};
-    a=r(Math.max(10**(d1-1),2*b),top);return{a,b,op,res:divRes(a,b,dm)}}
+    const dm=S.dm||0;a=r(Math.min(top,Math.max(10**(d1-1),2*b)),top);return{a,b,op,res:divRes(a,b,dm)}}
   // násobení: činitel nikdy není 1 (žádné 1 × 7 ani 7 × 1)
   if(op==='*'){if(d1===1)a=r(2,9);if(d2===1)b=r(2,9)}
   if(op==='-'&&b>a)[a,b]=[b,a];
@@ -434,7 +445,7 @@ function flowers(){let s=7,g='',t='';const rnd=()=>(s=s*16807%2147483647)/214748
   $('flowers').innerHTML=g;$('trees').innerHTML=t;
   $('snow').innerHTML=Array.from({length:34},()=>`<i style="left:${(rnd()*100).toFixed(1)}%;width:${(3+rnd()*5).toFixed(0)}px;animation-duration:${(6+rnd()*8).toFixed(1)}s;animation-delay:-${(rnd()*14).toFixed(1)}s;--x:${(rnd()*40-20).toFixed(0)}px"></i>`).join('')}
 
-function newQ(){S.q=gen();S.qDone=false;S.ans='';S.red=false;S.miss=false;S.shown=false;S.qt=0;S.idle=0;S.idleMsg=false;clock()}
+function newQ(){S.q=gen();S.qDone=false;S.ans='';S.cur=null;S.red=false;S.miss=false;S.shown=false;S.qt=0;S.idle=0;S.idleMsg=false;clock()}
 const mmss=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const secs=ms=>(ms/1000).toFixed(ms<10000?1:0).replace('.',',')+' s';
 function clock(){$('tq').textContent=Math.floor(S.qt/1000)+' s';$('tf').textContent=mmss(S.ft)}
@@ -448,7 +459,7 @@ function render(){
   if(!$('mon').dataset.anim){$('mon').innerHTML=monSVG(m,S.monSad);$('mon').style.visibility=S.gone?'hidden':''}$('hero').innerHTML=heroSVG(S.heroSad,S.over);$('hero').classList.toggle('noanim',!!S.overReady);
   // zakladatel místo STARTu: Připravit se na start (žádné kolo neběží); po jeho STARTu NOVÁ HRA a UZAVŘÍT SOUBOJ
   $('histb').disabled=$('duelb').disabled=!!S.started;
-  {const c=$('pad').querySelector('[data-k=","]');if(c)c.disabled=!dmNow()}
+  $('pad').classList.toggle('dec',!!dmNow());
   {const cm=chatMode();$('pad').hidden=$('task').hidden=cm;$('chat').hidden=!cm}
   $('dmBox').hidden=!isDiv();$('dm').value=S.dm||0;$('dm').disabled=duelLocked();
   const hm=hostMode(),showYes=!S.started&&(!S.over||!!S.overReady)&&!duelIdle();LHM=hm;
@@ -466,8 +477,10 @@ function render(){
     const one=w/((l1+1+l2)*k);if(one>=30)return{px:Math.round(Math.min(44,one))};
     const tail=(' '+q.op+' '+fmt(q.b)+' =').length,wide=Math.max(fmt(q.a).length,l2)+tail;
     return{two:true,px:Math.round(Math.min(32,innerHeight*.035,Math.max(16,w/(wide*k))))}})();
-  const an=(()=>{const RS=String(S.q.res),L=RS.length,t=S.ans.slice(0,L),dc=RS.includes(',');let o='';for(let i=0;i<L;i++){o+=i<t.length?t[i]:'<i class="ph">'+(RS[i]===','?',':'0')+'</i>';const k=L-1-i;if(!dc&&k>0&&k%3===0)o+=' '}return`<span class="ans${S.red?' no':''}">${o}</span>`})();
+  const an=(()=>{const R=String(S.q.res),L=R.replace(',','').length,t=S.ans,cm=t.includes(',')||R.includes(','),N=L+(cm?1:0),c=curPos(),car=!S.red&&!S.shown&&!S.done?'<b class="car"></b>':'';let o='';for(let i=0;i<N;i++){if(i===c)o+=car;o+=i<t.length?`<span data-p="${i}">${t[i]}</span>`:'<i class="ph">0</i>';const k=L-1-i;if(!cm&&k>0&&k%3===0)o+='\u00a0'}if(c>=N)o+=car;return`<span class="ans${S.red?' no':''}">${o}</span>`})();
   $('task').innerHTML=S.done?'':S.started?(LY==='v'?`<div class="col" aria-label="${S.q.a} ${sym[S.q.op]} ${S.q.b}"><span></span><span>${fmt(S.q.a)}</span><span>${sym[S.q.op]}</span><span>${fmt(S.q.b)}</span><span class="rule"></span><span></span>${an}</div>`:`${fit.two?`<div class="big two"><span class="n1">${fmt(S.q.a)}</span><span class="tl">&nbsp;${sym[S.q.op]} ${fmt(S.q.b)} =</span><span class="rs">${an}</span></div>`:`<div class="big">${fmt(S.q.a)} ${sym[S.q.op]} ${fmt(S.q.b)} = ${an}</div>`}`):'<span class="wait">Příklad se ukáže po začátku koulovačky.</span>';
+  // dělení: pod příkladem, na kolik míst se počítá
+  if(S.started&&!S.done&&isDiv()){const n=S.dm|0;$('task').insertAdjacentHTML('beforeend',`<div class="dmh">${n?`Počítej na ${n} ${n===1?'desetinné místo':'desetinná místa'}, bez zaokrouhlení.`:'Napiš jen celou část, zbytek se nepíše.'}</div>`)}
   $('task').style.fontSize=S.started?fit.px+'px':'';
   $('streak').textContent=S.streak>=2?`Série ${S.streak} v řadě`:'';
   $('pad').querySelector('.nevim').textContent=ZK?(S.shown?'DALŠÍ':'VÝSLEDEK'):'NEVÍM';
@@ -505,8 +518,8 @@ function throwBall(back,size,delay,spot){
   });
 }
 
-const fmt=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
-const fmtAll=t=>t.replace(/\d{4,}/g,fmt);
+const fmt=x=>{const [i,d]=String(x).split(',');return i.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+(d!=null?','+d:'')};
+const fmtAll=t=>t.replace(/\d{4,}(,\d+)?/g,fmt);
 function msg(t,cls){const m=$('msg');m.textContent=fmtAll(t);m.className='msg '+(cls||'')}
 const zivot=n=>n===1?'život':n<5?'životy':'životů';
 
@@ -515,7 +528,7 @@ let busy=false;
 function submit(gu,hide){
   if(busy||(!gu&&S.ans===''))return;
   busy=true;
-  const q=S.q,good=!gu&&S.ans.replace(/^0+(?=\d)/,'')===String(q.res);
+  const q=S.q,good=!gu&&nrm(S.ans)===nrm(q.res);
   const R=S.rec;
   if(gu){recQ('nev');R.q++;R.nev++}else if(good){recQ(S.miss?'fix':'ok');R.q++;if(S.miss)R.fix++;else R.ok1++}else S.miss=true
   if(gu){S.ans=hide?'':String(q.res);S.red=false;render()}
@@ -659,20 +672,23 @@ function press(k){if(WATCH)return;
   idleOff();S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}
   if(k==='vzdat'){giveUpAsk();return}
   // zkratka: první stisk ukáže výsledek a bručoun hodí kouli (bez ztráty života a bez zápisu), druhý dá nový příklad; i takový příklad se počítá do počtu, po posledním sada skončí
-  if(ZK&&k==='nevim'){if(S.shown){S.mhp=Math.max(0,S.mhp-1);if(!S.mhp){S.done=true;render();runAway();return}newQ()}else{S.ans=String(S.q.res);S.red=false;S.shown=true;msg('');zkBall()}render();return}
+  if(ZK&&k==='nevim'){if(S.shown){S.mhp=Math.max(0,S.mhp-1);if(!S.mhp){S.done=true;render();runAway();return}newQ()}else{S.ans=String(S.q.res);S.cur=null;S.red=false;S.shown=true;msg('');zkBall()}render();return}
   if(ZK&&S.shown)return;
   if(k==='nevim'){submit(true);return}
-  const L=String(S.q.res).length;
-  if(k==='del'){if(!S.ans)return;S.ans=S.ans.slice(0,-1);S.red=false}
-  else if(k==='clr'){if(!S.ans)return;S.ans='';S.red=false}
-  // desetinná čárka: jen u dělení, ne na začátku a jen jednou
-  else if(k===','){if(!dmNow()||S.red||!S.ans||S.ans.includes(',')||S.ans.length>=L)return;S.ans+=','}
-  else{if(S.red){S.ans='';S.red=false}if(S.ans.length>=L)return;S.ans+=k}
+  if(k===','&&!dmNow())return;
+  const L=String(S.q.res).replace(',','').length,c=curPos(),dg=()=>S.ans.replace(',','').length;
+  // ⌫ maže číslici vlevo od kurzoru; C smaže celý rozepsaný nebo špatný výsledek a počítá se znovu; čárka jen jednou
+  if(k==='del'){if(!c)return;S.ans=S.ans.slice(0,c-1)+S.ans.slice(c);S.cur=c-1;S.red=false}
+  else if(k==='clr'){if(!S.ans)return;S.ans='';S.cur=null;S.red=false}
+  else if(k==='left'||k==='right'){if(S.red)S.red=false;S.cur=Math.max(0,Math.min(S.ans.length,c+(k==='left'?-1:1)))}
+  else{if(S.red){S.ans='';S.cur=null;S.red=false}const p=curPos();if(k===','?S.ans.includes(','):dg()>=L)return;S.ans=S.ans.slice(0,p)+k+S.ans.slice(p);S.cur=p+1}
   render();
-  if(k!=='del'&&k!=='clr'&&S.ans.length===L){if(S.ans===String(S.q.res)){submit();return}busy=true;setTimeout(()=>{busy=false;submit()},280)}
+  if(/^\d$/.test(k)&&dg()===L){if(nrm(S.ans)===nrm(S.q.res)){submit();return}busy=true;setTimeout(()=>{busy=false;submit()},280)}
 }
 
-$('pad').innerHTML=['1','2','3','4','5','6','7','8','9',',','0','del','vzdat','nevim'].map(k=>k==='nevim'?'<button class="key nevim" data-k="nevim">NEVÍM</button>':k==='vzdat'?'<button class="key vzdat" data-k="vzdat" aria-label="Vzdávám hru">VZDÁVÁM<br>HRU</button>':`<button class="key${k==='del'||k==='clr'?' del':''}" data-k="${k}" aria-label="${k==='del'?'Smazat číslici':k==='clr'?'Smazat vše':k===','?'Desetinná čárka':k}">${k==='del'?'⌫':k==='clr'?'C':k}</button>`).join('');
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','clr','0','pair','vzdat','nevim'].map(k=>k==='nevim'?'<button class="key nevim" data-k="nevim">NEVÍM</button>':k==='vzdat'?'<button class="key vzdat" data-k="vzdat" aria-label="Vzdávám hru">VZDÁVÁM<br>HRU</button>':k==='pair'?'<div class="kpair"><button class="key" data-k="," aria-label="Desetinná čárka">,</button><button class="key del" data-k="del" aria-label="Smazat číslici před kurzorem">⌫</button></div>':`<button class="key" data-k="${k}" aria-label="${k==='clr'?'Smazat celý výsledek a počítat znovu':k}">${k==='clr'?'C':k}</button>`).join('');
+// klepnutí do výsledku posune kurzor
+$('task').addEventListener('click',e=>{if(busy||WATCH||!S.started||S.done||S.shown||!e.target.closest('.ans'))return;const d=e.target.closest('[data-p]');let p=S.ans.length;if(d){const r=d.getBoundingClientRect();p=+d.dataset.p+(e.clientX>r.left+r.width/2?1:0)}S.cur=p;S.red=false;render()});
 $('pad').onclick=e=>{const b=e.target.closest('.key');if(b)press(b.dataset.k)};
 $('yes').onclick=begin;
 $('hostb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;if(hostMode()==='prep')duelNext()};
@@ -842,7 +858,8 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on')&&!$('dName'
 <li><b>Chat</b> je na místě číselných kláves, když se nepočítá. Po stisku „Připravit se na start“ zmizí a jsou tam klávesy. Kdo dopočítá, tomu se chat hned objeví a může psát; ostatní zprávy uvidí, až skončí také. Každá zpráva ukazuje, kdo ji poslal. Zprávy úplně zmizí minutu poté, co všichni dopočítají.</li>
 <li>Až dopočítáš, uvidíš <b>výsledky ostatních</b>. Kdo ještě počítá, je vidí až potom. Pořadí: méně NEVÍM, pak kratší čas. Opravený výsledek se počítá stejně jako správný napoprvé.</li>
 <li><b>Moje souboje</b> nahoře ukáže všechny souboje v této hře, poslední nahoře, vždy s celým pořadím všech hráčů, celkovým časem a časem na příklad. Tvůj řádek je zeleně. Až zakladatel hru ukončí, všechno se vynuluje; do zařízení se nic neukládá.</li>
-<li><b>Dělení (Půlík):</b> čísla jsou vždy vedle sebe. V nastavení <b>Desetinná místa</b> se volí 0 (beze zbytku) až 4. Výsledek se píše zkráceně na tolik míst (nezaokrouhluje se), desetinnou čárku píše tlačítko <b>,</b> vlevo od 0. Nula navíc na konci je chyba: 7 : 2 = 3,5, ne 3,50.</li>
+<li><b>Dělení (Půlík):</b> čísla jsou vždy vedle sebe a dělí se i se zbytkem. V nastavení <b>Desetinná místa</b> se volí 0–4: výsledek se spočítá jen na tolik míst a dál se nepočítá, nic se nezaokrouhluje (2 : 3 na 2 místa = 0,66). Při 0 místech se píše jen celá část (17 : 5 = 3). Od 1 místa je pod 9 vlevo od ⌫ desetinná čárka. Nuly na konci nevadí: 3,50 je totéž co 3,5.</li>
+<li>Do výsledku se dá klepnout a opravit jen část: <b>⌫</b> smaže číslici před kurzorem, <b>C</b> smaže celý výsledek a počítá se znovu.</li>
 <li><b>PŘÍKLADY</b> nahoře ukáže tvoje poslední kolo příklad po příkladu: vždy se správným výsledkem a s tím, jestli byl OK, Oprava (červeně), NEVÍM nebo Vzdal, a jak dlouho trval. Během hry se SOUBOJ ani Moje souboje stisknout nedají.</li>
 <li>Kdo souboj během počítání ukončí nebo obnoví stránku, v tom souboji se <b>vzdal</b>. Před odchodem ze hry i před zavřením stránky se hra zeptá, jestli opravdu odejít. Kdo odejde, může se vrátit pod stejným jménem, ale rozehraný souboj už nedohraje a hraje až od dalšího.</li>
 </ol><button class="btn" id="mHelpOk">Rozumím</button>`,true);
@@ -905,7 +922,8 @@ document.addEventListener('keydown',e=>{
   const n=digit(e);if(n!=null){e.preventDefault();press(n)}
   else if(e.key==='Backspace'){e.preventDefault();press('del')}
   else if(e.key==='Delete'||e.key==='Escape')press('clr');
-  else if(e.key===','||e.key==='.'||e.key==='Decimal'){e.preventDefault();press(',')}
+  else if(e.key===','||e.key==='.'||e.key==='Decimal'||e.code==='NumpadDecimal'){e.preventDefault();press(',')}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();press(e.key==='ArrowLeft'?'left':'right')}
 });
 
 // spustí hru přihlášenému dítěti; rozehraná sada se nikdy nezachovává, pamatuje se jen bručoun, hvězdičky a nastavení
