@@ -208,6 +208,12 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .modal.on{display:grid}
 /* dotaz po nečinnosti: příklad se úplně skryje, dokud hráč nezvolí */
 body.idleq #task{visibility:hidden}
+/* nečinnost: okénko v levém panelu, hru neblokuje; zmizí, jakmile hráč píše, maže nebo klepne do příkladu */
+.play>.panel:first-child{position:relative}
+.idlep{position:absolute;left:12px;right:12px;top:12px;z-index:5;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.idlep[hidden]{display:none}.idlep h3{font:800 24px "Baloo 2",sans-serif;margin:0 0 4px}.idlep p{margin:0 0 12px}
+.idleb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+@media(max-width:760px){.idlep{position:fixed;top:12px}}
 /* zakladatel: Připravit se na start na místě STARTu */
 .yes.hostb{font-size:clamp(14px,2vw,20px);line-height:1.1;padding:6px 12px;animation:none;display:block;margin:0 auto}
 
@@ -306,6 +312,7 @@ body.idleq #task{visibility:hidden}
 
   <div class="play">
     <div class="panel">
+      <div class="idlep" id="idlep" hidden role="status"><h3>Dlouho se nic neděje.</h3><p>Pokračuj v příkladu, nebo vyber:</p><div class="idleb"><button class="btn" id="iaNe">Nevím</button><button class="btn red" id="iaVz">Vzdávám celou hru</button></div></div>
       <div class="clock"><span>Tento příklad <b id="tq">0 s</b></span><span>Souboj <b id="tf">0:00</b></span></div>
       <p class="msg" id="msg" aria-live="polite"></p>
       <div class="meta"><span id="streak"></span></div>
@@ -616,19 +623,19 @@ function lose(t,od){
   msg(t||'Šašek se vzdává.','bad');render();save();
   setTimeout(()=>{S.overReady=true;render();save()},RM?0:1500);
 }
-// po 90 s nečinnosti: Pokračovat (hra jde dál), Nevím (chyba bez ukázání výsledku, další příklad), Vzdávám celou hru (ve výsledcích „vzdal se“)
+// po nečinnosti: okénko vlevo s Nevím (chyba bez ukázání výsledku, další příklad) a Vzdávám celou hru (ve výsledcích „vzdal se“);
+// příklad zůstává vidět a okénko zmizí, jakmile hráč napíše číslici, něco smaže nebo klepne do příkladu (Pokračovat není potřeba)
 const IDLE_ASK=90000;
 // VZDÁVÁM HRU: po potvrzení konec celé hry (ve výsledcích „vzdal se“); během otázky je příklad zakrytý a čas stojí
 function giveUpAsk(){if(WATCH||busy||!S.started||S.done||$('modal').classList.contains('on'))return;document.body.classList.add('idleq');
   modal('<h2>Vzdát celou hru?</h2><p>Hra pro tebe skončí a ve výsledcích bude, že ses vzdal.</p><button class="btn" id="vzN">Hrát dál</button><button class="btn red" id="vzY">Vzdávám hru</button>');
   const me=S,ok=()=>{$('modal').classList.remove('on');document.body.classList.remove('idleq');S.idle=0;return S===me&&S.started&&!busy};
   $('vzN').onclick=()=>{ok()};$('vzY').onclick=()=>{if(ok())lose('Vzdal ses celé hry.')}}
-function idleAsk(){S.idle=0;document.body.classList.add('idleq');
-  modal('<h2>Pokračovat?</h2><p>Dlouho se nic neděje.</p><button class="btn" id="iaGo">Pokračovat</button><button class="btn" id="iaNe">Nevím</button><button class="btn red" id="iaVz">Vzdávám celou hru</button>');
-  const me=S,ok=()=>{$('modal').classList.remove('on');document.body.classList.remove('idleq');S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}return S===me&&S.started&&!busy};
-  $('iaGo').onclick=()=>{ok()};
-  $('iaNe').onclick=()=>{if(ok())submit(true,true)};
-  $('iaVz').onclick=()=>{if(ok())lose('Vzdal ses celé hry.')}}
+function idleOff(){if($('idlep').hidden)return;$('idlep').hidden=true;if(S){S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}}}
+function idleAsk(){S.idle=0;$('idlep').hidden=false}
+$('iaNe').onclick=()=>{if(busy||!S.started||$('modal').classList.contains('on'))return;idleOff();submit(true,true)};
+$('iaVz').onclick=()=>{if(busy||!S.started||$('modal').classList.contains('on'))return;idleOff();lose('Vzdal ses celé hry.')};
+$('task').addEventListener('click',()=>{if(S&&S.started)idleOff()});
 // zakladatel (nebo kdo převzal řízení) mezi souboji: START ani pokyn k němu nevidí, dokud nestiskne „Připravit se na start“
 // v souboji mezi koly START nikdo nevidí, objeví se až po „Připravit se na start“
 const duelIdle=()=>!!DUEL&&!DUEL.closed&&DUEL.state==='done';
@@ -649,7 +656,7 @@ function close(){$('modal').classList.remove('on');newQ();ask();render();save()}
 function zkBall(){const me=S,spot=spotHero();throwBall(true,28,0,spot).then(()=>{if(S!==me)return;S.heroSad=true;S.monSad=false;S.iceHero=[...(Array.isArray(S.iceHero)?S.iceHero:[]),spot];shake('hero');say('hero');render()})}
 function press(k){if(WATCH)return;
   if(busy||!S.started||$('modal').classList.contains('on'))return;
-  S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}
+  idleOff();S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}
   if(k==='vzdat'){giveUpAsk();return}
   // zkratka: první stisk ukáže výsledek a bručoun hodí kouli (bez ztráty života a bez zápisu), druhý dá nový příklad; i takový příklad se počítá do počtu, po posledním sada skončí
   if(ZK&&k==='nevim'){if(S.shown){S.mhp=Math.max(0,S.mhp-1);if(!S.mhp){S.done=true;render();runAway();return}newQ()}else{S.ans=String(S.q.res);S.red=false;S.shown=true;msg('');zkBall()}render();return}
@@ -914,11 +921,13 @@ let taskW=0;const roTask=new ResizeObserver(()=>{const w=$('task').clientWidth;i
 let lastT=Date.now();
 const ticker=setInterval(()=>{const n=Date.now(),dt=Math.min(n-lastT,1000);lastT=n;
   // příklad zůstane skrytý jen po dobu dotazu na nečinnost (kdyby okno zavřelo něco jiného, příklad se zase ukáže)
-  if(document.body.classList.contains('idleq')&&!($('modal').classList.contains('on')&&($('iaGo')||$('vzY'))))document.body.classList.remove('idleq');if(!S||!S.started||S.done||S.mhp<=0||document.hidden||$('gate').classList.contains('on')||$('modal').classList.contains('on'))return;S.qt+=dt;
-  // nečinnost: bez stisku klávesy se do souboje a tréninku počítá nejvýš 90 s (pak přijde otázka Pokračovat?)
+  if(document.body.classList.contains('idleq')&&!($('modal').classList.contains('on')&&($('iaGo')||$('vzY'))))document.body.classList.remove('idleq');if(!$('idlep').hidden&&(!S||!S.started||S.done||WATCH))$('idlep').hidden=true;
+  // čas stojí, dokud je vidět okénko nečinnosti
+  if(!S||!S.started||S.done||S.mhp<=0||document.hidden||$('gate').classList.contains('on')||$('modal').classList.contains('on')||!$('idlep').hidden)return;S.qt+=dt;
+  // nečinnost: bez stisku klávesy se do souboje a tréninku počítá nejvýš 90 s (pak se vlevo objeví okénko nečinnosti)
   S.idle=(S.idle||0)+dt;if(S.idle<=IDLE){S.ft+=dt;trainAdd(dt)}else if(!S.idleMsg&&!ZK){S.idleMsg=true;msg('Stopky souboje stojí, dlouho se nic neděje. Napiš výsledek a pokračuj.','bad')}
   clock();
-  if(!ZK&&!WATCH&&!busy&&S.idle>=IDLE_ASK)idleAsk()},200);
+  if(!ZK&&!WATCH&&!busy&&S.idle>=IDLE_ASK&&$('idlep').hidden)idleAsk()},200);
 const IDLE=90000;
 // během počítání v souboji se nesmí přepnout jinam (jiná karta, okno, aplikace): hra pro hráče končí, ve výsledcích „odešel“
 function tabOut(){if(!DUEL||DUEL.state!=='playing'||!S||!S.started||S.done||ZK||WATCH)return;
