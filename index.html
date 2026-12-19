@@ -1213,7 +1213,7 @@ async function duelLive(d){const el=$('dlive'),D=DUEL,L=D&&D.last;
   if(DUEL!==D||D.last!==L||D.state==='playing'||!d||!d.kola)return;
   el.innerHTML='<h4>Pořadí · '+cno(L.set,L.kolo)+'. souboj</h4>'+duelTable(d.kola[L.kolo],L,d.hraci,d.kolo)}
 function duelBar(){chatRender();if(!DUEL||DUEL.state==='playing'||!DUEL.last)$('dlive').innerHTML='';const b=$('duelbar');if(!DUEL){b.classList.remove('on');b.innerHTML='';return}const D=DUEL;b.classList.add('on');
-  const st=D.state==='wait'?`<span>V souboji: <b id="dpl">${esc(D.name)}</b></span>`:D.state==='playing'?'<span class="dm">Počítáš. Výsledky ostatních uvidíš, až skončíš.</span>':(D.last?`<span>${cno(D.last.set,D.last.kolo)}. souboj dopočítán${!D.last.sent?', odesílám…':''}.</span>`:'')+`<span>Ve hře: <b id="dpl">${esc(D.name)}</b></span>`+(D.host?`<span class="dm">${hostTxt()}</span>`:`<span class="dm">Počkej, až zakladatel spustí ${D.kolo?'další ':''}souboj.</span>`);
+  const st=D.state==='wait'?`<span>V souboji: <b id="dpl">${esc(D.name)}</b></span>`:D.state==='playing'?'<span class="dm">Počítáš. Výsledky ostatních uvidíš, až skončíš.</span>':(D.last?`<span>${cno(D.last.set,D.last.kolo)}. souboj ${D.last.res&&D.last.res.vz?'skončil, vzdal ses':'dopočítán'}${!D.last.sent?', odesílám…':''}.</span>`:'')+`<span>Ve hře: <b id="dpl">${esc(D.name)}</b></span>`+(D.host?`<span class="dm">${hostTxt()}</span>`:`<span class="dm">Počkej, až zakladatel spustí ${D.kolo?'další ':''}souboj.</span>`);
   b.innerHTML=`<span>⚔ Kód <span class="dk">${D.kod}</span></span>${D.set&&D.kolo?(D.zrus===D.kolo?`<span class="dm">Hra ukončena, nic se nezapsalo.</span>`:`<span class="dm">${cno(D.set,D.kolo)}. souboj: ${esc(duelDesc(D.set))}</span>`):''}${st}`+
     (D.state==='done'&&D.last?'<button class="gbtn" id="dShow">Výsledky</button>':'')+
     
@@ -1391,6 +1391,10 @@ function duelInit(){try{DUEL=JSON.parse(localStorage.getItem('kpd-duel')||'null'
   if(DUEL&&DUEL.state==='playing'){const R={kod:DUEL.kod,pid:DUEL.pid,name:DUEL.name,kolo:DUEL.kolo,set:DUEL.set,res:{n:DUEL.name,ok1:0,fix:0,nev:0,q:0,pc:DUEL.set.pc,tt:0,vz:true,t:TS},sent:false};DUEL.last=R;DUEL.state='done'}
   duelSave();
   if(DUEL&&DUEL.state==='done'&&DUEL.last&&!DUEL.last.sent)duelSend(DUEL.last);
+  // zavřením stránky hráč odešel (pryc); po obnovení se vrátí jako nový hráč se stejným jménem,
+  // rozehraný nebo dohraný souboj už nehraje (od), jen ten, na jehož START teprve čekal
+  if(DUEL){const D=DUEL,old=D.pid,np=newPid();D.pid=np;duelSave();
+    dbq(D.kod+'/hraci/'+np,'PUT',D.state==='wait'?{n:D.name,t:TS}:{n:D.name,t:TS,od:D.kolo}).catch(()=>{});bye(D.kod+'/hraci/'+old+'/pryc')}
   if(DUEL){duelSettings();newQ();ask();render();save()}
   duelBar()}
 // bez hry se nejdřív přihlašuje: založit novou hru, nebo se připojit kódem. Okno se zavřít nedá a vrátí se po každém odchodu ze hry
