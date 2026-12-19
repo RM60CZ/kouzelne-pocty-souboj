@@ -1132,7 +1132,8 @@ const setOf=k=>({m:k.m,d1:k.d1,d2:Math.min(k.d2,k.d1),lay:k.lay==='v'?'v':'h',pc
 const cno=(set,kolo)=>set&&set.c||kolo;
 const curSet=()=>({m:S.m,d1:S.d1,d2:Math.min(S.d2,S.d1),lay:layNow(),pc:S.pc,dm:dmNow(),seed:Math.floor(Math.random()*2147483647)});
 // nastavení kola přebije nastavení hry
-function duelSettings(){const d=DUEL.set;S.m=d.m;S.d1=d.d1;S.d2=d.d2;S.lay=d.lay;S.pc=d.pc;S.dm=d.dm||0;S.stars=getStars();S=fresh()}
+// dělení (Půlík) je vždy vedle sebe, ale volbu pod sebou/vedle sebe nemění: po Půlíkovi se vrátí, co bylo (výchozí pod sebou)
+function duelSettings(){const d=DUEL.set;S.m=d.m;S.d1=d.d1;S.d2=d.d2;if(!(MONS[d.m]&&MONS[d.m].o.includes('/')))S.lay=d.lay;else if(S.lay!=='h')S.lay='v';S.pc=d.pc;S.dm=d.dm||0;S.stars=getStars();S=fresh()}
 const duelRes=vz=>{const R=S.rec||{q:0,ok1:0,fix:0,nev:0};return{n:DUEL.name,ok1:R.ok1,fix:R.fix,nev:R.nev,q:R.q,pc:S.pc,tt:Math.round(S.ft||0),vz:!!vz,t:TS}};
 // R = jedno dohrané kolo: {kod,pid,name,kolo,set,res,sent}
 async function duelSend(R){if(!R||R.sent)return;
