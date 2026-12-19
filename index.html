@@ -458,7 +458,7 @@ function render(){
   $('streak').textContent=S.streak>=2?`Série ${S.streak} v řadě`:'';
   $('pad').querySelector('.nevim').textContent=ZK?(S.shown?'DALŠÍ':'VÝSLEDEK'):'NEVÍM';
   best();duelLiveTick();
-  $('road').innerHTML=MONS.map((x,i)=>`<button type="button" class="stop${i===S.m?' now':''}" data-i="${i}" aria-pressed="${i===S.m}" title="Koulovat s bručounem ${x.n} (${x.t})"><span class="dot" style="background:${x.c}">${i+1}</span>${x.n}<span class="sg" aria-label="${x.t}">${x.s}</span><span class="st">${S.stars[i]?S.stars[i]+hz(S.pc):''}</span></button>`).join('');
+  $('road').innerHTML=MONS.map((x,i)=>`<button type="button" class="stop${i===S.m?' now':''}" data-i="${i}" aria-pressed="${i===S.m}" title="Koulovat s bručounem ${x.n} (${x.t})"><span class="dot" style="background:${x.c}">${i+1}</span>${x.n}<span class="sg" aria-label="${x.t}">${x.s}</span></button>`).join('');
 }
 // ukládá se jen vybraný bručoun; rozehraná sada se po znovunačtení nezachovává
 function save(){try{ST.set('kp-state',JSON.stringify({m:S.m}))}catch(e){}}
