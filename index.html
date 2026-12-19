@@ -246,6 +246,7 @@ body.idleq #task{visibility:hidden}
 /* SOUBOJ: lišta se stavem souboje a tabulka výsledků */
 .top .duelb{margin-left:0;border-color:var(--sun);color:light-dark(#9a6b00,var(--sun))}.top .duelb:hover{background:var(--sun);color:#1d2330}
 .duelbar{display:none;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px;padding:6px 12px;border:2px solid var(--sun);border-radius:14px;background:var(--card);font-weight:800;font-size:15px}.duelbar.on{display:grid;grid-template-columns:auto minmax(0,1fr) auto}.duelbar .dkod{white-space:nowrap}.duelbar .dinfo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-width:0}.duelbar .dinfo:empty{display:none}.duelbar .dbtns{grid-column:3;display:flex;gap:6px;justify-self:end}.duelbar .dbtns:empty{display:none}@media(max-width:560px){.duelbar.on{grid-template-columns:auto minmax(0,1fr)}.duelbar .dbtns{grid-column:2}.duelbar .dinfo{grid-column:1/-1;grid-row:2}}
+.hovor{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:-2px 0 8px;padding:4px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:800;font-size:14px}.hovor[hidden]{display:none}.hovor .hvt{flex:1 1 200px;min-width:0}.hovor .dm{color:var(--muted);font-weight:700}.hovor .gbtn{margin:0;min-height:34px;padding:2px 12px;font-size:14px}.hovor .gbtn.go{background:var(--green);border-color:var(--green);color:#fff}.hovor .hp{white-space:nowrap}.hovor .hp.ok{color:var(--green)}.hovor .hp.wt{color:var(--muted)}.hovor.on{border-color:var(--green)}
 .duelbar .dk{font:800 22px/1 "Baloo 2",sans-serif;letter-spacing:2px;color:light-dark(#9a6b00,var(--sun))}.duelbar .dm{color:var(--muted);font-weight:700}.duelbar .gbtn{margin:0;min-height:34px;padding:2px 12px;font-size:14px}.duelbar .gbtn:first-of-type{margin-left:auto}
 .dcode{font:800 56px/1 "Baloo 2",sans-serif;letter-spacing:8px;color:light-dark(#9a6b00,var(--sun));margin:6px 0}
 .box .dres{width:100%;font-variant-numeric:tabular-nums}.box .dres th{font-size:12px;color:var(--muted);padding:4px 8px;border-bottom:2px solid var(--line);text-align:right}.box .dres th:nth-child(2),.box .dres td:nth-child(2){text-align:left}
@@ -291,6 +292,7 @@ body.idleq #task{visibility:hidden}
     <div class="whob"><span class="who" id="who"></span><button class="endb outb" id="outb">Odhlásit</button><button class="endb outb inb" id="inb">Přihlásit</button></div>
   </div>
   <div class="duelbar" id="duelbar" aria-live="polite"></div>
+  <div class="hovor" id="hovor" hidden></div>
   <div class="dwatch" id="dwatch" hidden></div>
 
   <div class="arena img" id="arena">
@@ -859,6 +861,7 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on')&&!$('dName'
 <li>Tlačítko <b>VZDÁVÁM HRU</b> vedle NEVÍM ukončí po potvrzení celou tvoji hru; ve výsledcích bude, že ses vzdal.</li>
 <li><b>Chat</b> je na místě číselných kláves, když se nepočítá. Po stisku „Připravit se na start“ zmizí a jsou tam klávesy. Kdo dopočítá, tomu se chat hned objeví a může psát; ostatní zprávy uvidí, až skončí také. Každá zpráva ukazuje, kdo ji poslal. Zprávy úplně zmizí minutu poté, co všichni dopočítají.</li>
 <li>Až dopočítáš, uvidíš <b>výsledky ostatních</b>. Kdo ještě počítá, je vidí až potom. Pořadí: méně NEVÍM, pak kratší čas. Opravený výsledek se počítá stejně jako správný napoprvé.</li>
+<li><b>🎧 Hovor</b> pod lištou s kódem: hráči pod stejným kódem spolu můžou mluvit. Prohlížeč se poprvé zeptá na mikrofon. Kdo počítá, je z hovoru odpojený: neslyší ostatní a ostatní neslyší jeho. Až dopočítá, připojí se zase sám.</li>
 <li><b>Moje souboje</b> nahoře ukáže všechny souboje v této hře, poslední nahoře, vždy s celým pořadím všech hráčů, celkovým časem a časem na příklad. Tvůj řádek je zeleně. Až zakladatel hru ukončí, všechno se vynuluje; do zařízení se nic neukládá.</li>
 <li><b>Dělení (Půlík):</b> čísla jsou vždy vedle sebe a dělí se i se zbytkem. V nastavení <b>Desetinná místa</b> se volí 0–4: výsledek se spočítá jen na tolik míst a dál se nepočítá, nic se nezaokrouhluje (2 : 3 na 2 místa = 0,66). Při 0 místech se píše jen celá část (17 : 5 = 3). Od 1 místa je pod 9 vlevo od ⌫ desetinná čárka. Nuly na konci nevadí: 3,50 je totéž co 3,5.</li>
 <li>Do výsledku se dá klepnout a opravit jen část: <b>⌫</b> smaže číslici před kurzorem, <b>C</b> smaže celý výsledek a počítá se znovu.</li>
@@ -1125,7 +1128,7 @@ const duelOn=()=>!!DUEL&&!DUEL.closed&&DUEL.state!=='done';
 // nastavení a bručouna smí měnit jen zakladatel, a to mezi koly
 const duelLocked=()=>!!DUEL&&!DUEL.closed&&!(DUEL.host&&DUEL.state==='done');
 const duelSave=()=>{try{if(DUEL){const{rng,...d}=DUEL;localStorage.setItem('kpd-duel',JSON.stringify(d))}else localStorage.removeItem('kpd-duel')}catch(e){}};
-function duelState(st){DUEL.state=st;duelSave();duelBar()}
+function duelState(st){DUEL.state=st;duelSave();duelBar();hvCheck()}
 const duelDesc=d=>`${MONS[d.m].n} (${MONS[d.m].t}), ${prk(d.pc)}, číslic ${d.d1} a ${d.d2}${MONS[d.m].o.includes('/')?(d.dm?`, ${d.dm} desetinn${d.dm===1?'é místo':'á místa'}`:', beze zbytku'):d.lay==='v'?', pod sebou':', vedle sebe'}`;
 const setOf=k=>({m:k.m,d1:k.d1,d2:Math.min(k.d2,k.d1),lay:k.lay==='v'?'v':'h',pc:k.pc,dm:[1,2,3,4].includes(k.dm)?k.dm:0,seed:k.seed,c:k.c>0?k.c:0});
 // pořadové číslo souboje pro hráče: ukončená kola se nepočítají
@@ -1211,6 +1214,84 @@ async function duelNext(){const D=DUEL;if(!D||!D.host||D.closed||D.state!=='done
   D.kolo=kolo;D.set=set;duelState('wait');duelSettings();newQ();ask();render();save();
   msg(`${set.c}. souboj je připravený: ${MONS[set.m].n}. Stiskněte START a počítejte!`,'ok')}
 
+// ===== HOVOR: hlasový hovor hráčů pod jedním kódem; zvuk jde přímo mezi zařízeními (WebRTC), přes server jen „pozvánky“ ke spojení =====
+// souboje/<kod>/hlas/<pid> = {n,t,g}: kdo je v hovoru (t se obnovuje každých 5 s, g = číslo tohoto připojení)
+// souboje/<kod>/sig/<a>_<b> = {ga,gb,oid,o}: nabídka od menšího pid a, odpověď od b v .../a = {ga,gb,oid,sdp}
+// zablokovaný je každému od „Připravit se na start“, dokud sám nedopočítá nebo se nevzdá; kdo dopočítal, mluví s ostatními, kdo už dopočítali
+// (kdo ještě počítá, v hovoru není, takže nic neslyší); po souboji se hráč sám zase připojí
+var ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
+var HV=null,HVBACK=null,HVIN=[]; // var: jako u chatu se lišta může překreslit už při načítání stránky; HV: můj hovor; HVBACK: kód, do jehož hovoru se po souboji vrátím; HVIN: jména v hovoru (ze serveru)
+const hvOk=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.RTCPeerConnection);
+const hvRid=()=>Math.random().toString(36).slice(2,10);
+function hvBlocked(){const D=DUEL;return!D||D.closed||D.state!=='done'||!!(S&&S.started)}
+function hvSeen(d){const D=DUEL;if(!D||!d)return;const now=Date.now()+SOFF;
+  HVIN=Object.entries(d.hlas||{}).filter(([id,x])=>x&&x.g&&now-(x.t||0)<20000&&!(HV&&id===HV.pid)).map(([,x])=>x.n);
+  hvCheck();hvRender()}
+// zablokovat / po souboji zase připojit
+function hvCheck(){const D=DUEL,b=hvBlocked();
+  if(HV&&b){const k=HV.kod;hvLeave();HVBACK=k;msg('Hovor je během souboje zablokovaný. Až dopočítáš, připojíš se znovu.','ok');return}
+  if(!HV&&HVBACK&&D&&!D.closed&&HVBACK===D.kod&&!b){HVBACK=null;hvJoin(true)}
+  if(HVBACK&&(!D||D.closed||HVBACK!==D.kod))HVBACK=null}
+async function hvJoin(back){const D=DUEL;if(!D||D.closed||HV)return;
+  if(hvBlocked()){msg('Během souboje je hovor zablokovaný, dokud nedopočítáš.','bad');return}
+  if(!hvOk()){msg('Tento prohlížeč hlasový hovor neumí.','bad');return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
+  catch(e){msg(back?'Mikrofon se nepodařilo zapnout, hovor se znovu nepřipojil. Klikni na Hovor.':'Bez povolení mikrofonu hovor nejde. Povol mikrofon v prohlížeči a zkus to znovu.','bad');hvRender();return}
+  if(DUEL!==D||D.closed||HV||hvBlocked()){st.getTracks().forEach(t=>t.stop());return}
+  HV={kod:D.kod,pid:D.pid,g:hvRid(),stream:st,muted:false,peers:{},done:{},busy:false,beat:0};
+  hvRender();if(back)msg('Dopočítal jsi, jsi zase v hovoru s těmi, kdo už skončili.','ok');
+  hvLoop();HV.tick=setInterval(hvLoop,1500)}
+function hvLeave(){const H=HV;if(!H)return;HV=null;HVBACK=null;clearInterval(H.tick);
+  for(const id of Object.keys(H.peers))hvDrop(id,H);
+  H.stream.getTracks().forEach(t=>t.stop());
+  dbq(H.kod+'/hlas/'+H.pid,'PUT',null).catch(()=>{});hvRender()}
+function hvMute(){const H=HV;if(!H)return;H.muted=!H.muted;H.stream.getAudioTracks().forEach(t=>t.enabled=!H.muted);hvRender()}
+function hvPeer(id,g){const H=HV,pc=new RTCPeerConnection({iceServers:ICE}),au=new Audio();au.autoplay=true;au.playsInline=true;
+  H.stream.getTracks().forEach(t=>pc.addTrack(t,H.stream));
+  pc.ontrack=e=>{au.srcObject=e.streams[0]||new MediaStream([e.track]);au.play().catch(()=>{})};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'&&H.peers[id])H.peers[id].ok=Date.now();hvRender()};
+  const p={pc,au,g,t0:Date.now(),ok:0,oid:null,rem:false};H.peers[id]=p;return p}
+function hvDrop(id,H){H=H||HV;const p=H&&H.peers[id];if(!p)return;delete H.peers[id];try{p.pc.close()}catch(e){}p.au.srcObject=null}
+// počká, až prohlížeč najde cesty ke spojení, a pošle je najednou s nabídkou nebo odpovědí
+const hvGather=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const f=()=>{if(pc.iceGatheringState==='complete'){pc.removeEventListener('icegatheringstatechange',f);r()}};pc.addEventListener('icegatheringstatechange',f);setTimeout(r,4000)});
+async function hvOffer(id,g,key){const H=HV,p=hvPeer(id,g);p.oid=hvRid();
+  try{await p.pc.setLocalDescription(await p.pc.createOffer());await hvGather(p.pc);if(HV!==H||H.peers[id]!==p)return;
+    await dbq(H.kod+'/sig/'+key,'PUT',{ga:H.g,gb:g,oid:p.oid,o:p.pc.localDescription.sdp,t:TS})}catch(e){hvDrop(id,H)}}
+async function hvAnswer(id,g,key,s){const H=HV,p=hvPeer(id,g);p.oid=s.oid;p.rem=true;H.done[id]=s.oid;
+  try{await p.pc.setRemoteDescription({type:'offer',sdp:s.o});await p.pc.setLocalDescription(await p.pc.createAnswer());await hvGather(p.pc);if(HV!==H||H.peers[id]!==p)return;
+    await dbq(H.kod+'/sig/'+key+'/a','PUT',{ga:s.ga,gb:H.g,oid:s.oid,sdp:p.pc.localDescription.sdp,t:TS})}catch(e){hvDrop(id,H)}}
+async function hvLoop(){const H=HV,D=DUEL;if(!H)return;
+  if(!D||D.closed||D.kod!==H.kod||D.pid!==H.pid){hvLeave();return}
+  if(hvBlocked()){hvCheck();return}
+  if(H.busy)return;H.busy=true;
+  try{if(Date.now()-H.beat>5000){H.beat=Date.now();await dbq(H.kod+'/hlas/'+H.pid,'PUT',{n:D.name,t:TS,g:H.g})}
+    const[hl,sg]=await Promise.all([dbq(H.kod+'/hlas'),dbq(H.kod+'/sig')]);if(HV!==H)return;
+    const now=Date.now()+SOFF,act={};
+    for(const[id,x]of Object.entries(hl||{}))if(id!==H.pid&&x&&x.g&&now-(x.t||0)<20000)act[id]=x;
+    HVIN=Object.values(act).map(x=>x.n);
+    // odešel, připojil se znovu, nebo se spojení dlouho nedaří: staré spojení pryč (nabízející pak pošle novou nabídku)
+    for(const[id,p]of Object.entries(H.peers)){const cs=p.pc.connectionState;
+      if(!act[id]||act[id].g!==p.g||cs==='failed'||cs==='closed'||cs!=='connected'&&Date.now()-(p.ok||p.t0)>25000)hvDrop(id,H)}
+    for(const[id,x]of Object.entries(act)){const me=H.pid<id,key=me?H.pid+'_'+id:id+'_'+H.pid,s=(sg||{})[key],p=H.peers[id];
+      if(me){if(!p)hvOffer(id,x.g,key);
+        else if(!p.rem&&s&&s.oid===p.oid&&s.a&&s.a.oid===p.oid&&s.a.gb===x.g){p.rem=true;p.pc.setRemoteDescription({type:'answer',sdp:s.a.sdp}).catch(()=>hvDrop(id,H))}}
+      else if(s&&s.o&&s.ga===x.g&&s.gb===H.g&&H.done[id]!==s.oid){if(p)hvDrop(id,H);hvAnswer(id,x.g,key,s)}}}
+  catch(e){}finally{H.busy=false}
+  hvRender()}
+function hvRender(){const el=$('hovor'),D=DUEL;if(!el)return;
+  if(!D||D.closed){el.hidden=true;el.innerHTML='';el._h='';return}
+  el.hidden=false;const H=HV,b=hvBlocked();el.classList.toggle('on',!!H);
+  let t,bt;
+  if(H){const ps=Object.values(H.peers),names=HVIN.slice(),ok=ps.filter(p=>p.pc.connectionState==='connected').length;
+    t=`🎧 <b>V hovoru</b>${H.muted?' <span class="dm">(mikrofon vypnutý)</span>':''}: `+(names.length?names.map(n=>`<span class="hp">${esc(n)}</span>`).join(', ')+(ok<names.length?' <span class="dm">· připojuji…</span>':''):'<span class="dm">zatím nikdo další, počkej na ostatní</span>');
+    bt=`<button class="gbtn" id="hvMute">${H.muted?'🎙 Zapnout mikrofon':'🔇 Vypnout mikrofon'}</button><button class="gbtn red" id="hvOff">Zavěsit</button>`}
+  else{t='🎧 <b>Hovor</b> '+(b?'<span class="dm">je během souboje zablokovaný, dokud nedopočítáš'+(HVBACK?'. Potom se připojíš znovu.':'.')+'</span>':HVIN.length?'<span class="dm">· mluví: '+HVIN.map(esc).join(', ')+'</span>':'<span class="dm">· hlasem s ostatními pod tímto kódem</span>');
+    bt=b?(HVBACK?'<button class="gbtn red" id="hvNo">Nepřipojovat</button>':''):`<button class="gbtn go" id="hvOn">Připojit se k hovoru</button>`}
+  const h=`<span class="hvt">${t}</span>${bt}`;if(el._h===h)return;el._h=h;el.innerHTML=h;
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('hvOn',()=>hvJoin(false));on('hvOff',hvLeave);on('hvMute',hvMute);on('hvNo',()=>{HVBACK=null;hvRender()})}
+window.addEventListener('pagehide',()=>{const H=HV;if(H)try{fetch(DB+'/souboje/'+H.kod+'/hlas/'+H.pid+'.json?x-http-method-override=PUT',{method:'POST',body:'null',keepalive:true}).catch(()=>{})}catch(e){}});
+
 // ===== CHAT: zprávy hráčů pod jedním kódem (souboje/<kod>/chat); načítá se spolu se stavem hry každé 4 s =====
 // psát se nedá od stisku „Připravit se na start“, dokud všichni (kdo z kódu neodešel) nedopočítají nebo se nevzdají
 var CH=null; // var: chatRender se může zavolat už při načítání stránky (obnovený souboj), dřív než tento řádek
@@ -1281,7 +1362,7 @@ async function duelLive(d){const el=$('dlive'),D=DUEL,L=D&&D.last;
   if(!d){try{d=await dbq(D.kod)}catch(e){return}}
   if(DUEL!==D||D.last!==L||!d||!d.kola)return;if(D.state!=='done'||D.zrus===D.kolo){el.innerHTML='';return}
   el.innerHTML='<h4>Pořadí · '+cno(L.set,L.kolo)+'. souboj</h4>'+duelTable(d.kola[L.kolo],L,d.hraci,d.kolo)}
-function duelBar(){chatRender();if(!DUEL||DUEL.state!=='done'||!DUEL.last||DUEL.zrus===DUEL.kolo)$('dlive').innerHTML='';const b=$('duelbar');if(!DUEL){b.classList.remove('on');b.innerHTML='';return}const D=DUEL;b.classList.add('on');
+function duelBar(){chatRender();hvRender();if(!DUEL||DUEL.state!=='done'||!DUEL.last||DUEL.zrus===DUEL.kolo)$('dlive').innerHTML='';const b=$('duelbar');if(!DUEL){b.classList.remove('on');b.innerHTML='';return}const D=DUEL;b.classList.add('on');
   const st=D.state==='wait'?`<span>V souboji: <b id="dpl">${esc(D.name)}</b></span>`:D.state==='playing'?'<span class="dm">Počítáš. Výsledky ostatních uvidíš, až skončíš.</span>':(D.last?`<span>${cno(D.last.set,D.last.kolo)}. souboj ${D.last.res&&D.last.res.nd?'skončil, nedohrál jsi':D.last.res&&D.last.res.od?'skončil, odešel jsi':D.last.res&&D.last.res.vz?'skončil, vzdal ses':'dopočítán'}${!D.last.sent?', odesílám…':''}.</span>`:'')+`<span>Ve hře: <b id="dpl">${esc(D.name)}</b></span>`+(D.host?'':`<span class="dm">Počkej, až zakladatel spustí ${D.kolo?'další ':''}souboj.</span>`);
   b.innerHTML=`<span class="dkod">⚔ Kód <span class="dk">${D.kod}</span></span><div class="dinfo">${D.set&&D.kolo?(D.zrus===D.kolo?`<span class="dm">Hra ukončena, nic se nezapsalo.</span>`:`<span class="dm">${cno(D.set,D.kolo)}. souboj: ${esc(duelDesc(D.set))}</span>`):''}${st}</div><div class="dbtns">`+
     (D.state==='done'&&D.last?'<button class="gbtn" id="dShow">Výsledky</button>':'')+
@@ -1297,7 +1378,7 @@ function duelLeaveAsk(){if(!DUEL)return;if(!DUEL.host){
 // každé 4 s: kdo je v souboji, jestli nezačalo další kolo a jestli zakladatel souboj neukončil
 setInterval(async()=>{const D=DUEL;if(!D||D.closed||document.hidden)return;let d;try{d=await dbq(D.kod)}catch(e){return}if(DUEL!==D)return;
   // pořadí na stránce: doplňuje se, jak kdo dopočítá; vidí ho jen ten, kdo už souboj dopočítal
-  duelLive(d);chatRender(d);
+  duelLive(d);chatRender(d);hvSeen(d);
   if(d&&d.t&&!d.konec&&typeof d.host==='string'){const h=d.host===D.pid;if(h!==D.host){D.host=h;duelSave();duelBar();render();
     if(!S.started&&!busy){ask();msg(h?'Hru zase řídíš ty: vybíráš bručouna a spouštíš souboje.':'Hru teď řídí někdo jiný. Hraješ jako účastník.','ok')}}}
   if(d&&d.t&&!d.konec&&!hostAlive(d)){dbq(D.kod+'/konec','PUT',TS).catch(()=>{});duelClosed();return}

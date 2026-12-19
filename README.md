@@ -36,6 +36,7 @@ Pravidla (`firebase-rules.json`, vkládají se v konzoli Firebase: Realtime Data
 - založit kód, jen když je volný, ukončený, nebo starší než den;
 - přidat hráče, nový souboj a výsledek, každé jen jednou a jen dokud kód není ukončený;
 - zapsat konec jen jednou. Číst celý seznam kódů nejde.
+- hlasový hovor: hráč pod kódem zapíše, že je v hovoru (`hlas/<pid>`), a pozvánky ke spojení (`sig/<a>_<b>`). Zvuk jde přímo mezi zařízeními (WebRTC, jen veřejné STUN servery Google, bez TURN), na server ne.
 
 Žádné heslo ani klíč do hry nepatří.
 

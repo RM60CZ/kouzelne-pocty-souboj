@@ -60,6 +60,21 @@
             ".validate": "$id.length <= 40 && newData.hasChildren(['n', 'pid', 'm', 't']) && newData.child('n').isString() && newData.child('n').val().length <= 20 && newData.child('pid').isString() && newData.child('m').isString() && newData.child('m').val().length >= 1 && newData.child('m').val().length <= 200 && newData.child('t').val() == now"
           }
         },
+        "hlas": {
+          "$pid": {
+            ".write": "root.child('souboje').child($kod).child('hraci').child($pid).exists() && !root.child('souboje').child($kod).child('konec').exists()",
+            ".validate": "newData.hasChildren(['n', 'g', 't']) && newData.child('n').isString() && newData.child('n').val().length <= 20 && newData.child('g').isString() && newData.child('g').val().length <= 20 && newData.child('t').val() == now"
+          }
+        },
+        "sig": {
+          "$par": {
+            ".write": "$par.length <= 100 && root.child('souboje').child($kod).child('t').exists() && !root.child('souboje').child($kod).child('konec').exists()",
+            ".validate": "newData.hasChildren(['ga', 'gb', 'oid', 'o']) && newData.child('o').isString() && newData.child('o').val().length <= 30000",
+            "a": {
+              ".validate": "newData.hasChildren(['ga', 'gb', 'oid', 'sdp']) && newData.child('sdp').isString() && newData.child('sdp').val().length <= 30000"
+            }
+          }
+        },
         "live": {
           "$pid": {
             ".write": "root.child('souboje').child($kod).child('hraci').child($pid).exists() && !root.child('souboje').child($kod).child('konec').exists()",
