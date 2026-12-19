@@ -121,7 +121,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .road .stop{flex:1 1 0;justify-content:center;font-family:Nunito,sans-serif;color:var(--ink);cursor:pointer}
 .road .stop:hover{border-color:var(--blue)}.road .stop:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .stop .sg{font:800 20px "Baloo 2",sans-serif;line-height:1;min-width:1.1em;text-align:center}
-@media(max-width:700px){.road{flex-wrap:wrap}.road .stop{flex:1 1 30%}}
+@media(max-width:700px){.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.road .stop{min-width:0;gap:4px;padding:3px 6px 3px 3px;font-size:13px}.road .stop .dot{width:24px;height:24px;font-size:12px}.road .stop .sg{font-size:18px;margin-left:auto}}
 .stop{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:30px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px}
 .stop .dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px}
 .stop.now{border-color:var(--ink)}
@@ -132,7 +132,7 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 :root[data-theme=light] .play .panel{background:#e6e8ec;border-color:#cfd4dc}
 :root[data-theme=light] .play .key{background:#f6f7f9;border-color:#c9ced7}
 .btn{border:0;border-radius:14px;min-height:48px;padding:8px 10px;font-size:18px;font-weight:800;color:#fff;cursor:pointer;line-height:1.1}
-.task{text-align:center;padding:2px 0 0;min-height:calc(min(40px,4.2vh)*3.85);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.task{text-align:center;padding:2px 0 0;min-height:calc(min(40px,max(24px,4.2vh))*3.85);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
 .big.two{display:inline-grid;grid-template-columns:auto auto;text-align:right;font-variant-numeric:tabular-nums;row-gap:.1em}
 .big.two .tl{text-align:left}
 .big.two .rs{grid-column:1;justify-self:end}
@@ -275,7 +275,7 @@ body.idleq #task{visibility:hidden}
 .box .btn{background:var(--blue);margin:6px 4px 0;padding:8px 18px}
 .note{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
 @media(prefers-reduced-motion:reduce){.yes,.shake,.pop,.say{animation:none}.snow{display:none}.hp i{transition:none}}
-@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.play .panel:last-child{order:-1}.bar{width:46%}.bar b{font-size:13px}.arena{height:clamp(190px,52vw,300px)}.intro{top:18%;gap:8px;width:min(52%,320px)}.yes{min-height:40px}}
+@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.play .panel:last-child{order:-1}.bar{width:calc(50% - 18px);box-sizing:border-box;padding:4px 8px 6px}.bar b{font-size:13px}.arena{height:clamp(170px,min(62vw,32vh),320px)}.intro{top:clamp(62px,28%,96px);gap:8px;width:min(56%,320px)}.play .panel:last-child:has(.chat:not([hidden])){order:0}body.hraje .road,body.hraje .hovor{display:none}.yes{min-height:40px}}@media(max-height:500px) and (orientation:landscape){body.hraje .road,body.hraje .hovor{display:none}.arena{height:clamp(120px,34vh,200px)}}
 @media(max-width:420px){.seg button{padding:8px 9px;font-size:14px}.key{min-height:52px}}
 </style>
 </head>
@@ -474,11 +474,13 @@ function render(){
   $('pc').value=S.pc;
   const LY=layNow(),dv=isDiv();
   const dl=duelLocked();['d1','d2','pc'].forEach(i=>$(i).disabled=dl);$('lay').value=LY;$('lay').disabled=dv||dl;$('lay').title=dv?'U dělení se píše jen vedle sebe.':'';document.body.classList.toggle('vlay',LY==='v');
+  // začátek počítání: na mobilu se schová volba bručounů a lišta hovoru; na každém zařízení se stránka posune tak, aby byla vidět celá klávesnice (nejvýš louka nahoře)
+  {const hr=!!S.started;if(hr&&!document.body.classList.contains('hraje'))setTimeout(()=>{if(!S.started)return;const a=document.querySelector('.arena').getBoundingClientRect().top,need=$('pad').getBoundingClientRect().bottom-innerHeight+10;if(need<=0)return;const t=$('task').getBoundingClientRect().top-8;scrollBy(0,need<=a?need:Math.max(a,Math.min(need,t)))},600);document.body.classList.toggle('hraje',hr)}
   const fit=(()=>{const w=$('task').clientWidth||300,q=S.q,k=.6,l1=(fmt(q.a)+' '+q.op+' '+fmt(q.b)+' =').length,l2=fmt(q.res).length;
-    if(LY==='v'){const len=Math.max(fmt(q.a).length,fmt(q.b).length,l2)+2;return{px:Math.round(Math.min(40,innerHeight*.042,Math.max(16,w/(len*k))))}}
+    if(LY==='v'){const len=Math.max(fmt(q.a).length,fmt(q.b).length,l2)+2;return{px:Math.round(Math.min(40,Math.max(24,innerHeight*.042),Math.max(16,w/(len*k))))}}
     const one=w/((l1+1+l2)*k);if(one>=30)return{px:Math.round(Math.min(44,one))};
     const tail=(' '+q.op+' '+fmt(q.b)+' =').length,wide=Math.max(fmt(q.a).length,l2)+tail;
-    return{two:true,px:Math.round(Math.min(32,innerHeight*.035,Math.max(16,w/(wide*k))))}})();
+    return{two:true,px:Math.round(Math.min(32,Math.max(22,innerHeight*.035),Math.max(16,w/(wide*k))))}})();
   const an=(()=>{const R=String(S.q.res),L=R.replace(',','').length,t=S.ans,cm=t.includes(',')||R.includes(','),N=L+(cm?1:0),c=curPos(),car=!S.red&&!S.shown&&!S.done?'<b class="car"></b>':'';let o='';for(let i=0;i<N;i++){if(i===c)o+=car;o+=i<t.length?`<span data-p="${i}">${t[i]}</span>`:'<i class="ph">0</i>';const k=L-1-i;if(!cm&&k>0&&k%3===0)o+='\u00a0'}if(c>=N)o+=car;return`<span class="ans${S.red?' no':''}">${o}</span>`})();
   $('task').innerHTML=S.done?'':S.started?(LY==='v'?`<div class="col" aria-label="${S.q.a} ${sym[S.q.op]} ${S.q.b}"><span></span><span>${fmt(S.q.a)}</span><span>${sym[S.q.op]}</span><span>${fmt(S.q.b)}</span><span class="rule"></span><span></span>${an}</div>`:`${fit.two?`<div class="big two"><span class="n1">${fmt(S.q.a)}</span><span class="tl">&nbsp;${sym[S.q.op]} ${fmt(S.q.b)} =</span><span class="rs">${an}</span></div>`:`<div class="big">${fmt(S.q.a)} ${sym[S.q.op]} ${fmt(S.q.b)} = ${an}</div>`}`):'<span class="wait">Příklad se ukáže po začátku koulovačky.</span>';
   // dělení: pod příkladem, na kolik míst se počítá
