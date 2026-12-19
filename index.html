@@ -1272,13 +1272,13 @@ $('chForm').onsubmit=async e=>{e.preventDefault();const D=DUEL,inp=$('chIn');if(
   try{await dbq(D.kod+'/chat/c'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),'PUT',{n:D.name,pid:D.pid,m,t:TS});inp.value='';
     const d=await dbq(D.kod);if(DUEL===D)chatRender(d)}
   catch(err){$('chLock').textContent='Zprávu se nepodařilo odeslat. Zkus to znovu.';$('chSend').disabled=false}};
-// pořadí aktuálního (nebo posledního dohraného) souboje přímo na stránce; během počítání skryté
+// pořadí posledního dohraného souboje přímo na stránce; jen po dohrání (stav done), po „Připravit se na start“ a během počítání zmizí
 async function duelLive(d){const el=$('dlive'),D=DUEL,L=D&&D.last;
-  if(!D||!L||D.state==='playing'){el.innerHTML='';return}
+  if(!D||!L||D.state!=='done'){el.innerHTML='';return}
   if(!d){try{d=await dbq(D.kod)}catch(e){return}}
-  if(DUEL!==D||D.last!==L||D.state==='playing'||!d||!d.kola)return;
+  if(DUEL!==D||D.last!==L||!d||!d.kola)return;if(D.state!=='done'){el.innerHTML='';return}
   el.innerHTML='<h4>Pořadí · '+cno(L.set,L.kolo)+'. souboj</h4>'+duelTable(d.kola[L.kolo],L,d.hraci,d.kolo)}
-function duelBar(){chatRender();if(!DUEL||DUEL.state==='playing'||!DUEL.last)$('dlive').innerHTML='';const b=$('duelbar');if(!DUEL){b.classList.remove('on');b.innerHTML='';return}const D=DUEL;b.classList.add('on');
+function duelBar(){chatRender();if(!DUEL||DUEL.state!=='done'||!DUEL.last)$('dlive').innerHTML='';const b=$('duelbar');if(!DUEL){b.classList.remove('on');b.innerHTML='';return}const D=DUEL;b.classList.add('on');
   const st=D.state==='wait'?`<span>V souboji: <b id="dpl">${esc(D.name)}</b></span>`:D.state==='playing'?'<span class="dm">Počítáš. Výsledky ostatních uvidíš, až skončíš.</span>':(D.last?`<span>${cno(D.last.set,D.last.kolo)}. souboj ${D.last.res&&D.last.res.nd?'skončil, nedohrál jsi':D.last.res&&D.last.res.od?'skončil, odešel jsi':D.last.res&&D.last.res.vz?'skončil, vzdal ses':'dopočítán'}${!D.last.sent?', odesílám…':''}.</span>`:'')+`<span>Ve hře: <b id="dpl">${esc(D.name)}</b></span>`+(D.host?'':`<span class="dm">Počkej, až zakladatel spustí ${D.kolo?'další ':''}souboj.</span>`);
   b.innerHTML=`<span class="dkod">⚔ Kód <span class="dk">${D.kod}</span></span><div class="dinfo">${D.set&&D.kolo?(D.zrus===D.kolo?`<span class="dm">Hra ukončena, nic se nezapsalo.</span>`:`<span class="dm">${cno(D.set,D.kolo)}. souboj: ${esc(duelDesc(D.set))}</span>`):''}${st}</div><div class="dbtns">`+
     (D.state==='done'&&D.last?'<button class="gbtn" id="dShow">Výsledky</button>':'')+
