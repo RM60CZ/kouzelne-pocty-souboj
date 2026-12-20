@@ -1236,7 +1236,7 @@ function hvBlocked(){const D=DUEL;if(!D||D.closed)return true;if(!hvCounting())r
 let HVTRY='';
 async function hvSetAllow(v){const D=DUEL;if(!D||!D.host||D.closed)return;D.hva=v;duelSave();const p=D.kod+'/live/'+D.pid;
   dbq(p+'/hv','PUT',v).catch(()=>dbq(p,'PUT',{k:-1,st:'w',ans:'',hv:v,t:TS}).catch(()=>{}));
-  hvCheck();hvRender();if(v&&!HV&&!hvBlocked())hvJoin(false)}
+  hvCheck();hvRender();if(v&&!HV&&hvCounting()&&!hvBlocked())hvJoin(false)}
 function hvSeen(d){const D=DUEL;if(!D||!d)return;const now=Date.now()+SOFF;
   HVIN=Object.entries(d.hlas||{}).filter(([id,x])=>x&&x.g&&now-(x.t||0)<20000&&!(HV&&id===HV.pid)).map(([,x])=>x.n);
   hvCheck();hvRender()}
@@ -1302,8 +1302,8 @@ function hvRender(){const el=$('hovor'),D=DUEL;if(!el)return;
   el.hidden=false;const H=HV,b=hvBlocked();el.classList.toggle('on',!!H);
   let t,bt,sel='';
   const cnt=hvCounting(),v=hvList(),hid=hvHost();
-  // výběr jen během souboje: od „Připravit se na start“, dokud všichni nedopočítají
-  if(D.host&&(cnt||roundOpen(hvD()))){const d=hvD(),P=Object.entries((d&&d.hraci)||{}).filter(([id,h])=>id!==D.pid&&h&&!h.pryc),L=v&&v!=='*'?v.split(','):[];
+  // výběr má zakladatel pořád, i před „Připravit se na start“: předem si určí, kdo s ním smí mluvit během počítání
+  if(D.host){const d=hvD(),P=Object.entries((d&&d.hraci)||{}).filter(([id,h])=>id!==D.pid&&h&&!h.pryc),L=v&&v!=='*'?v.split(','):[];
     const lab=!v?'nikdo':v==='*'?'všichni':P.filter(([id])=>L.includes(id)).map(([,h])=>esc(h.n)).join(', ')||'nikdo';
     sel=`<details class="hvsel"><summary>Během počítání se mnou mluví: <b>${lab}</b></summary><label><input type="radio" name="hvs" data-v=""${!v?' checked':''}> Nikdo</label><label><input type="radio" name="hvs" data-v="*"${v==='*'?' checked':''}> Všichni</label>`+P.map(([id,h])=>`<label><input type="checkbox" data-id="${id}"${L.includes(id)?' checked':''}> ${esc(h.n)}</label>`).join('')+'</details>'}
   if(H){const ps=Object.values(H.peers),names=HVIN.slice(),ok=ps.filter(p=>p.pc.connectionState==='connected').length;
