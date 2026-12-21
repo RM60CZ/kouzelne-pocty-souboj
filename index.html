@@ -975,7 +975,7 @@ const wipeHash=()=>{try{return localStorage.getItem('kp-wipe')}catch(e){return n
 // centrální kódy jsou dva (druhý je zároveň mazací), na velikosti písmen nezáleží
 const okCentral=async c=>{c=c.trim().toLowerCase();return await okHash(c,centralHash())||await okHash(c,wipeHash())};
 // pevný rodičovský kód uživatele: platí vždy a na každém zařízení (i při zamčeném rodičovském kódu); ve zdroji je jen otisk
-const FIXP='pbkdf2$300000$rxkzIlGaRvzCMXKcUxAFAA==$DvqaQvRiAI55Y1G65tmxK1iibe2V3TIY9Ifib1vtq8I=';
+const FIXP='pbkdf2$300000$EBJ91UhKc54ymFZU5wz6/g==$xJUvVZrDug9J7ccrvmPaz2/i+0Qk4Nv/jQ+RKkcbiso=';
 const okFixed=c=>okHash(c.trim(),FIXP);
 // vymaže úplně vše na tomto zařízení: výsledky, Trénink, hvězdičky, nastavení, děti i rodičovský kód; zůstanou jen otisky centrálních kódů
 function wipeAll(){trDirty=false;PEND={};TRN=null;if(S)S.started=false;
