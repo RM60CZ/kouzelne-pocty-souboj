@@ -275,7 +275,7 @@ body.idleq #task{visibility:hidden}
 .box .btn{background:var(--blue);margin:6px 4px 0;padding:8px 18px}
 .note{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
 @media(prefers-reduced-motion:reduce){.yes,.shake,.pop,.say{animation:none}.snow{display:none}.hp i{transition:none}}
-@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.play .panel:last-child{order:-1}.bar{width:calc(50% - 18px);box-sizing:border-box;padding:4px 8px 6px}.bar b{font-size:13px}.arena{height:clamp(170px,min(62vw,32vh),320px)}.intro{top:clamp(62px,28%,96px);gap:8px;width:min(56%,320px)}.play .panel:last-child:has(.chat:not([hidden])){order:0}body.hraje .road,body.hraje .hovor{display:none}.yes{min-height:40px}}@media(max-height:500px) and (orientation:landscape){body.hraje .road,body.hraje .hovor{display:none}.arena{height:clamp(120px,34vh,200px)}}
+@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.play .panel:last-child{order:-1}.bar{width:calc(50% - 18px);box-sizing:border-box;padding:4px 8px 6px}.bar b{font-size:13px}.arena{height:clamp(170px,min(62vw,32vh),320px)}.intro{top:clamp(62px,28%,96px);gap:8px;width:min(56%,320px)}.play .panel:last-child:has(.chat:not([hidden])){order:0}body.hraje .road,body.hraje .hovor.blk{display:none}.yes{min-height:40px}}@media(max-height:500px) and (orientation:landscape){body.hraje .road,body.hraje .hovor.blk{display:none}.arena{height:clamp(120px,34vh,200px)}}
 @media(max-width:420px){.seg button{padding:8px 9px;font-size:14px}.key{min-height:52px}}
 </style>
 </head>
@@ -1300,6 +1300,8 @@ async function hvLoop(){const H=HV,D=DUEL;if(!H)return;
 function hvRender(){const el=$('hovor'),D=DUEL;if(!el)return;
   if(!D||D.closed){el.hidden=true;el.innerHTML='';el._h='';return}
   el.hidden=false;const H=HV,b=hvBlocked();el.classList.toggle('on',!!H);
+  // na mobilu se lišta během počítání schová jen tomu, kdo hovor mít nemůže (zakladatel ji vidí vždy kvůli výběru, povolený hráč kvůli připojení)
+  el.classList.toggle('blk',b&&!H&&!D.host);
   let t,bt,sel='';
   const cnt=hvCounting(),v=hvList(),hid=hvHost();
   // výběr má zakladatel pořád, i před „Připravit se na start“: předem si určí, kdo s ním smí mluvit během počítání
