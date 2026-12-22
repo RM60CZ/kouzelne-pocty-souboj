@@ -323,7 +323,7 @@ body.idleq #task{visibility:hidden}
 
   <div class="play">
     <div class="panel">
-      <div class="idlep" id="idlep" hidden role="status"><h3>Dlouho se nic neděje.</h3><p>Pokračuj v příkladu, nebo vyber:</p><div class="idleb"><button class="btn" id="iaNe">Nevím</button><button class="btn red" id="iaVz">Vzdávám celou hru</button></div></div>
+      <div class="idlep" id="idlep" hidden role="status"><h3>Dlouho se nic neděje.</h3><p>Pokračujte v příkladu, nebo vyberte:</p><div class="idleb"><button class="btn" id="iaNe">Nevím</button><button class="btn red" id="iaVz">Vzdávám celou hru</button></div></div>
       <div class="clock"><span>Tento příklad <b id="tq">0 s</b></span><span>Souboj <b id="tf">0:00</b></span></div>
       <p class="msg" id="msg" aria-live="polite"></p>
       <div class="meta"><span id="streak"></span></div>
@@ -347,7 +347,7 @@ body.idleq #task{visibility:hidden}
       <div class="chat" id="chat" hidden>
         <h4>💬 Chat</h4>
         <div class="chlist" id="chList" aria-live="polite"></div>
-        <form class="chform" id="chForm"><input class="chin" id="chIn" maxlength="200" autocomplete="off" placeholder="Napiš zprávu…" aria-label="Zpráva do chatu"><button class="gbtn" id="chSend">Poslat</button></form>
+        <form class="chform" id="chForm"><input class="chin" id="chIn" maxlength="200" autocomplete="off" placeholder="Napište zprávu…" aria-label="Zpráva do chatu"><button class="gbtn" id="chSend">Poslat</button></form>
         <p class="chlock" id="chLock"></p>
       </div>
     </div>
@@ -469,7 +469,7 @@ function render(){
   $('intro').classList.toggle('on',showYes||hm==='prep'||hm==='stop'&&!S.started);{const hc=hostEnd();$('hctl').hidden=!hc;$('hclose').hidden=!hc;$('endb').hidden=!hostNew()}
   $('yes').hidden=!showYes;$('yes').classList.toggle('blink',!S.started&&duelOn());
   $('hostb').hidden=hm!=='prep';$('hostb').textContent='PŘIPRAVIT SE NA START';
-  $('introQ').innerHTML=hm==='prep'?'Vyber bručouna<br>a příklady':hm==='stop'&&!showYes?'Ostatní ještě<br>počítají':S.over?'Vzdávám se.<br>Nová hra?':duelOn()?'Stiskněte START<br>a počítejte!':S.again?'Nová hra?':'Dáme koulovačku?';
+  $('introQ').innerHTML=hm==='prep'?'Vyberte bručouna<br>a příklady':hm==='stop'&&!showYes?'Ostatní ještě<br>počítají':S.over?'Vzdávám se.<br>Nová hra?':duelOn()?'Stiskněte START<br>a počítejte!':S.again?'Nová hra?':'Dáme koulovačku?';
   if(S.d2>S.d1)S.d2=S.d1;
   $('d1').value=S.d1;[...$('d2').options].forEach(o=>o.disabled=+o.value>S.d1);$('d2').value=S.d2;
   $('pc').value=S.pc;
@@ -485,7 +485,7 @@ function render(){
   const an=(()=>{const R=String(S.q.res),L=R.replace(',','').length,t=S.ans,cm=t.includes(',')||R.includes(','),N=L+(cm?1:0),c=curPos(),car=!S.red&&!S.shown&&!S.done?'<b class="car"></b>':'';let o='';for(let i=0;i<N;i++){if(i===c)o+=car;o+=i<t.length?`<span data-p="${i}">${t[i]}</span>`:'<i class="ph">0</i>';const k=L-1-i;if(!cm&&k>0&&k%3===0)o+='\u00a0'}if(c>=N)o+=car;return`<span class="ans${S.red?' no':''}">${o}</span>`})();
   $('task').innerHTML=S.done?'':S.started?(LY==='v'?`<div class="col" aria-label="${S.q.a} ${sym[S.q.op]} ${S.q.b}"><span></span><span>${fmt(S.q.a)}</span><span>${sym[S.q.op]}</span><span>${fmt(S.q.b)}</span><span class="rule"></span><span></span>${an}</div>`:`${fit.two?`<div class="big two"><span class="n1">${fmt(S.q.a)}</span><span class="tl">&nbsp;${sym[S.q.op]} ${fmt(S.q.b)} =</span><span class="rs">${an}</span></div>`:`<div class="big">${fmt(S.q.a)} ${sym[S.q.op]} ${fmt(S.q.b)} = ${an}</div>`}`):'<span class="wait">Příklad se ukáže po začátku koulovačky.</span>';
   // dělení: pod příkladem, na kolik míst se počítá
-  if(S.started&&!S.done&&isDiv()){const n=S.dm|0;$('task').insertAdjacentHTML('beforeend',`<div class="dmh">${n?`Počítej na ${n} ${n===1?'desetinné místo':'desetinná místa'}, bez zaokrouhlení.`:'Napiš jen celou část, zbytek se nepíše.'}</div>`)}
+  if(S.started&&!S.done&&isDiv()){const n=S.dm|0;$('task').insertAdjacentHTML('beforeend',`<div class="dmh">${n?`Počítejte na ${n} ${n===1?'desetinné místo':'desetinná místa'}, bez zaokrouhlení.`:'Napište jen celou část, zbytek se nepíše.'}</div>`)}
   $('task').style.fontSize=S.started?fit.px+'px':'';
   $('streak').textContent=S.streak>=2?`Série ${S.streak} v řadě`:'';
   $('pad').querySelector('.nevim').textContent=ZK?(S.shown?'DALŠÍ':'VÝSLEDEK'):'NEVÍM';
@@ -582,7 +582,7 @@ function walk(out,done){
 }
 function runAway(){busy=true;const el=$('mon');
   // vyhodnocení (čas, hvězdičky, výsledek souboje) hned po posledním příkladu, ještě než se bručoun ukloní a odejde
-  const t=win(),me=S;msg(`${MONS[S.m].n} se ti klaní. ${t}`,'ok');
+  const t=win(),me=S;msg(`${MONS[S.m].n} se vám klaní. ${t}`,'ok');
   // poražený bručoun se nejdřív ukloní šaškovi, pak odejde
   el.dataset.anim='1';el.classList.add('bow');setTimeout(()=>{el.classList.remove('bow');walk(true,()=>{if(S!==me){busy=false;render();return}S.iceMon=[];save();busy=false;nextGame(`${MONS[S.m].n} odešel! ${t}`)})},RM?0:1500)}
 const chyb=n=>n+' '+(n===1?'chyba':n>=2&&n<=4?'chyby':'chyb');
@@ -625,9 +625,9 @@ function nextGame(t){S=fresh();S.again=true;S.gone=false;close();msg(t,'ok');bus
   // kdo klikl na START ještě během příchodu bručouna, tomu už hra běží a nesmí se zastavit
   walk(false,()=>{busy=false;if(!S.started){ask();msg(t,'ok')}render();save()})}
 // zkoušení: dvojklik na šaška vlevo a slovo „zkratka“ (bez potvrzení); stejně se i vypne. Zapnutí i vypnutí začíná novou sadu
-function setZK(on){ZK=on;PEND={};$('modal').classList.remove('on');S=fresh();newQ();ask();msg(on?'Zkoušení je zapnuté, nic se nezapisuje. Klikni na START u bručouna.':'Zkoušení je vypnuté, hra se zase zapisuje. Klikni na START u bručouna.');render();save()}
+function setZK(on){ZK=on;PEND={};$('modal').classList.remove('on');S=fresh();newQ();ask();msg(on?'Zkoušení je zapnuté, nic se nezapisuje. Klikněte na START u bručouna.':'Zkoušení je vypnuté, hra se zase zapisuje. Klikněte na START u bručouna.');render();save()}
 function zkAsk(){if(duelOn()||busy||$('modal').classList.contains('on')||$('gate').classList.contains('on'))return;
-  modal('<h2>Napiš slovo</h2><input class="gin" id="zkw" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Slovo"><p></p><button class="btn" id="zkN">Zpět</button>');
+  modal('<h2>Napište slovo</h2><input class="gin" id="zkw" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Slovo"><p></p><button class="btn" id="zkN">Zpět</button>');
   $('zkw').oninput=async()=>{const w=$('zkw'),c=w.value.trim().toLowerCase();if(c==='zkratka'){setZK(!ZK);return}
     // mazací kód (v souboru centralni-kod.json je jen otisk): vymaže všechno a hra začne jako úplně poprvé
     if(c&&await okHash(c,wipeHash())&&w.isConnected&&$('modal').classList.contains('on')&&w.value.trim().toLowerCase()===c)wipeAll()};
@@ -646,13 +646,13 @@ function lose(t,od){
 const IDLE_ASK=90000;
 // VZDÁVÁM HRU: po potvrzení konec celé hry (ve výsledcích „vzdal se“); během otázky je příklad zakrytý a čas stojí
 function giveUpAsk(){if(WATCH||busy||!S.started||S.done||$('modal').classList.contains('on'))return;document.body.classList.add('idleq');
-  modal('<h2>Vzdát celou hru?</h2><p>Hra pro tebe skončí a ve výsledcích bude, že ses vzdal.</p><button class="btn" id="vzN">Hrát dál</button><button class="btn red" id="vzY">Vzdávám hru</button>');
+  modal('<h2>Vzdát celou hru?</h2><p>Hra pro vás skončí a ve výsledcích bude, že jste se vzdali.</p><button class="btn" id="vzN">Hrát dál</button><button class="btn red" id="vzY">Vzdávám hru</button>');
   const me=S,ok=()=>{$('modal').classList.remove('on');document.body.classList.remove('idleq');S.idle=0;return S===me&&S.started&&!busy};
-  $('vzN').onclick=()=>{ok()};$('vzY').onclick=()=>{if(ok())lose('Vzdal ses celé hry.')}}
+  $('vzN').onclick=()=>{ok()};$('vzY').onclick=()=>{if(ok())lose('Vzdali jste se celé hry.')}}
 function idleOff(){if($('idlep').hidden)return;$('idlep').hidden=true;if(S){S.idle=0;if(S.idleMsg){S.idleMsg=false;msg('')}}}
 function idleAsk(){S.idle=0;$('idlep').hidden=false}
 $('iaNe').onclick=()=>{if(busy||!S.started||$('modal').classList.contains('on'))return;idleOff();submit(true,true)};
-$('iaVz').onclick=()=>{if(busy||!S.started||$('modal').classList.contains('on'))return;idleOff();lose('Vzdal ses celé hry.')};
+$('iaVz').onclick=()=>{if(busy||!S.started||$('modal').classList.contains('on'))return;idleOff();lose('Vzdali jste se celé hry.')};
 $('task').addEventListener('click',()=>{if(S&&S.started)idleOff()});
 // zakladatel (nebo kdo převzal řízení) mezi souboji: START ani pokyn k němu nevidí, dokud nestiskne „Připravit se na start“
 // v souboji mezi koly START nikdo nevidí, objeví se až po „Připravit se na start“
@@ -665,11 +665,11 @@ const hostEnd=()=>hostMode()==='stop'&&DUEL.state!=='wait';
 // NOVÁ HRA vidí zakladatel už po „Připravit se na start“ (kolo je připravené, i když ještě nikdo nestiskl START)
 const hostNew=()=>hostMode()==='stop';
 const nextLbl=()=>'Připravit se na start';
-const hostTxt=()=>`Vyber bručouna a příklady a klikni na „${nextLbl()}“.`;
-const startHint=()=>duelOn()?'Stiskněte START a počítejte!':hostWait()?hostTxt():'Klikni na START u bručouna.';
-function ask(){S.started=false;S.heroSad=S.monSad=false;msg(duelOn()?'Stiskněte START a počítejte!':hostWait()?hostTxt():hostMode()==='stop'?'Ostatní ještě počítají. Hru můžeš všem zrušit tlačítkem NOVÁ HRA, nebo vyhodnotit tlačítkem UZAVŘÍT SOUBOJ.':DUEL?'Počkej, až zakladatel spustí '+(DUEL.kolo?'další ':'')+'souboj.':(canNew()?'Založ novou hru, nebo se připoj kódem.':'Připoj se kódem hry od kamaráda.'))}
+const hostTxt=()=>`Vyberte bručouna a příklady a klikněte na „${nextLbl()}“.`;
+const startHint=()=>duelOn()?'Stiskněte START a počítejte!':hostWait()?hostTxt():'Klikněte na START u bručouna.';
+function ask(){S.started=false;S.heroSad=S.monSad=false;msg(duelOn()?'Stiskněte START a počítejte!':hostWait()?hostTxt():hostMode()==='stop'?'Ostatní ještě počítají. Hru můžete všem zrušit tlačítkem NOVÁ HRA, nebo vyhodnotit tlačítkem UZAVŘÍT SOUBOJ.':DUEL?'Počkejte, až zakladatel spustí '+(DUEL.kolo?'další ':'')+'souboj.':(canNew()?'Založte novou hru, nebo se připojte kódem.':'Připojte se kódem hry od kamaráda.'))}
 // bez souboje se nehraje: START otevře založení / připojení, po dohraném souboji ukáže výsledky
-function begin(){if(WATCH)watchSet(null);if(S.started)return;if(!duelOn()){if(!busy&&!$('modal').classList.contains('on')){if(DUEL&&DUEL.host&&DUEL.state==='done'&&!DUEL.closed)duelNext();else if(DUEL)duelShow();else duelForm()}return}if(S.over){S=fresh()}if(duelOn()){duelSettings();DUEL.rng=seeded(DUEL.set.seed);duelState('playing')}S.started=true;newFight();newQ();msg('Koulovačka začíná! Napiš výsledek a koule poletí.');render();save()}
+function begin(){if(WATCH)watchSet(null);if(S.started)return;if(!duelOn()){if(!busy&&!$('modal').classList.contains('on')){if(DUEL&&DUEL.host&&DUEL.state==='done'&&!DUEL.closed)duelNext();else if(DUEL)duelShow();else duelForm()}return}if(S.over){S=fresh()}if(duelOn()){duelSettings();DUEL.rng=seeded(DUEL.set.seed);duelState('playing')}S.started=true;newFight();newQ();msg('Koulovačka začíná! Napište výsledek a koule poletí.');render();save()}
 function close(){$('modal').classList.remove('on');newQ();ask();render();save()}
 
 // zkratka: koule po šaškovi jen na efekt, na nic se nečeká
@@ -705,7 +705,7 @@ $('hclose').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;if(
 // za běhu hry se ptá vždy, i u prvního příkladu: Ukončit = začátek s novým zadáním, Hrát dál = zůstane staré; při zkoušení (zkratka) se neptá a hra se vrátí na úvodní „Dáme koulovačku?“
 function quitAsk(go,undo,sw=false){const R=S.rec;
   if(ZK||!S.started||!R||$('modal').classList.contains('on')){if(ZK&&S.started&&DUEL&&DUEL.state==='playing')duelSkip();go();return}
-  modal(`<h2>Ukončit souboj?</h2><p>Souboj tím skončí a zapíše se, že ses vzdal.</p><button class="btn" id="qN">Hrát dál</button><button class="btn red" id="qY">Ukončit</button>`);
+  modal(`<h2>Ukončit souboj?</h2><p>Souboj tím skončí a zapíše se, že jste se vzdali.</p><button class="btn" id="qN">Hrát dál</button><button class="btn red" id="qY">Ukončit</button>`);
   $('qY').onclick=()=>{$('modal').classList.remove('on');addLost('u');if(DUEL&&DUEL.state==='playing'&&S.started)duelSubmit(duelRes(true),true);go()};
   $('qN').onclick=()=>{$('modal').classList.remove('on');undo&&undo()}}
 $('road').onclick=e=>{const b=e.target.closest('.stop');if(!b||busy||duelLock())return;const i=+b.dataset.i;if(i===S.m||!MONS[i])return;
@@ -854,23 +854,23 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on')&&!$('dName'
 <li>Kód platí <b>celou dobu</b>. Pod jedním kódem můžete odehrát kolik soubojů chcete. Až zakladatel kód ukončí, hra skončí všem a pod tímto kódem se už nehraje. Zakladatel zůstává řídícím hráčem i po obnovení stránky; když je pryč déle než 10 minut, hra skončí.</li>
 <li>Zakladatel vybere <b>bručouna</b> a nastaví <b>příklady</b>: kolik jich bude (3, 5, 10 nebo 15), kolik číslic mají čísla a jestli je psát vedle sebe, nebo pod sebou. Po každém souboji je může změnit a spustit <b>další souboj</b>.
 <div class="hsg"><span><b>+</b>sčítání</span><span><b>−</b>odčítání</span><span><b>±</b>obojí</span><span><b>×</b>násobení</span><span><b>:</b>dělení</span><span><b>?</b>směs</span></div></li>
-<li>V každém souboji dostanou všichni <b>úplně stejné příklady</b>. Začni, kdy chceš: klikni na <b>START</b> u bručouna.</li>
-<li><b>Napiš výsledek</b> tlačítky nebo na klávesnici. Když je správně, poletí sněhová koule na bručouna. Když se spleteš, výsledek oprav.</li>
+<li>V každém souboji dostanou všichni <b>úplně stejné příklady</b>. Začněte, kdy chcete: klikněte na <b>START</b> u bručouna.</li>
+<li><b>Napište výsledek</b> tlačítky nebo na klávesnici. Když je správně, poletí sněhová koule na bručouna. Když se spletete, výsledek opravte.</li>
 <li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život. Životů má tolik, kolik je příkladů; odpočítávají se až do 0. Když přijde o všechny, vzdá se.</li>
-<li>Když minutu a půl nic nezmáčkneš, hra se zeptá: <b>Pokračovat</b> (hraješ dál), <b>Nevím</b> (počítá se jako NEVÍM, výsledek se neukáže a přijde další příklad), nebo <b>Vzdávám celou hru</b> (ve výsledcích budeš mít „vzdal se“).</li>
+<li>Když minutu a půl nic nezmáčknete, hra se zeptá: <b>Pokračovat</b> (hrajete dál), <b>Nevím</b> (počítá se jako NEVÍM, výsledek se neukáže a přijde další příklad), nebo <b>Vzdávám celou hru</b> (ve výsledcích budete mít „vzdal se“).</li>
 <li>Zakladatel vybere bručouna a příklady a klikne na <b>PŘIPRAVIT SE NA START</b>. Teprve potom se všem ukáže <b>START</b> a každý ho stiskne sám, i zakladatel.</li>
 <li>Když zakladatel stiskne svůj <b>START</b>, objeví se mu nahoře <b>NOVÁ HRA</b> a dole uprostřed obrázku <b>UZAVŘÍT SOUBOJ</b>. Ostatní hráči tato tlačítka nemají.</li>
 <li><b>NOVÁ HRA</b>: hra se všem ukončí, nic se nezapíše a výsledek se nikomu neukáže. Pak zakladatel nastaví znovu a klikne na PŘIPRAVIT SE NA START.</li>
 <li><b>UZAVŘÍT SOUBOJ</b>: výsledky zůstanou a kdo ještě nedohrál nebo nezačal, má „nedohrál“.</li>
 <li>Během počítání se <b>nesmí přepnout jinam</b> (jiná karta, okno nebo aplikace). Kdo přepne, tomu hra skončí a ve výsledcích má „odešel“.</li>
-<li>Tlačítko <b>VZDÁVÁM HRU</b> vedle NEVÍM ukončí po potvrzení celou tvoji hru; ve výsledcích bude, že ses vzdal.</li>
+<li>Tlačítko <b>VZDÁVÁM HRU</b> vedle NEVÍM ukončí po potvrzení celou vaši hru; ve výsledcích bude, že jste se vzdali.</li>
 <li><b>Chat</b> je na místě číselných kláves, když se nepočítá. Po stisku „Připravit se na start“ zmizí a jsou tam klávesy. Kdo dopočítá, tomu se chat hned objeví a může psát; ostatní zprávy uvidí, až skončí také. Každá zpráva ukazuje, kdo ji poslal. Zprávy úplně zmizí minutu poté, co všichni dopočítají.</li>
-<li>Až dopočítáš, uvidíš <b>výsledky ostatních</b>. Kdo ještě počítá, je vidí až potom. Pořadí: méně NEVÍM, pak kratší čas. Opravený výsledek se počítá stejně jako správný napoprvé.</li>
+<li>Až dopočítáte, uvidíte <b>výsledky ostatních</b>. Kdo ještě počítá, je vidí až potom. Pořadí: méně NEVÍM, pak kratší čas. Opravený výsledek se počítá stejně jako správný napoprvé.</li>
 <li><b>🎧 Hovor</b> pod lištou s kódem: hráči pod stejným kódem spolu můžou mluvit. Prohlížeč se poprvé zeptá na mikrofon. Kdo počítá, je z hovoru odpojený: neslyší ostatní a ostatní neslyší jeho. Až dopočítá, připojí se zase sám. Zakladatel si v liště hovoru může vybrat, kdo s ním smí mluvit i během počítání: nikdo (tak je to na začátku), všichni, nebo jen zaškrtnutí hráči. Ti pak během počítání slyší jen zakladatele a on je.</li>
-<li><b>Moje souboje</b> nahoře ukáže všechny souboje v této hře, poslední nahoře, vždy s celým pořadím všech hráčů, celkovým časem a časem na příklad. Tvůj řádek je zeleně. Až zakladatel hru ukončí, všechno se vynuluje; do zařízení se nic neukládá.</li>
+<li><b>Moje souboje</b> nahoře ukáže všechny souboje v této hře, poslední nahoře, vždy s celým pořadím všech hráčů, celkovým časem a časem na příklad. Váš řádek je zeleně. Až zakladatel hru ukončí, všechno se vynuluje; do zařízení se nic neukládá.</li>
 <li><b>Dělení (Půlík):</b> čísla jsou vždy vedle sebe a dělí se i se zbytkem. V nastavení <b>Desetinná místa</b> se volí 0–4: výsledek se spočítá jen na tolik míst a dál se nepočítá, nic se nezaokrouhluje (2 : 3 na 2 místa = 0,66). Při 0 místech se píše jen celá část (17 : 5 = 3). Od 1 místa je pod 9 vlevo od ⌫ desetinná čárka. Nuly na konci nevadí: 3,50 je totéž co 3,5.</li>
 <li>Do výsledku se dá klepnout a opravit jen část: <b>⌫</b> smaže číslici před kurzorem, <b>C</b> smaže celý výsledek a počítá se znovu.</li>
-<li><b>VÝSLEDKY</b> nahoře ukáže tvoje poslední kolo příklad po příkladu: vždy se správným výsledkem a s tím, jestli byl OK, Oprava (červeně), NEVÍM nebo Vzdal, a jak dlouho trval. Během hry se SOUBOJ ani Moje souboje stisknout nedají.</li>
+<li><b>VÝSLEDKY</b> nahoře ukáže vaše poslední kolo příklad po příkladu: vždy se správným výsledkem a s tím, jestli byl OK, Oprava (červeně), NEVÍM nebo Vzdal, a jak dlouho trval. Během hry se SOUBOJ ani Moje souboje stisknout nedají.</li>
 <li>Kdo souboj během počítání ukončí nebo obnoví stránku, v tom souboji se <b>vzdal</b>. Před odchodem ze hry i před zavřením stránky se hra zeptá, jestli opravdu odejít. Kdo odejde, může se vrátit pod stejným jménem, ale rozehraný souboj už nedohraje a hraje až od dalšího.</li>
 </ol><button class="btn" id="mHelpOk">Rozumím</button>`,true);
   $('box').classList.add('hlp');$('mHelpOk').onclick=()=>$('modal').classList.remove('on')};
@@ -953,14 +953,14 @@ const ticker=setInterval(()=>{const n=Date.now(),dt=Math.min(n-lastT,1000);lastT
   // čas stojí, dokud je vidět okénko nečinnosti
   if(!S||!S.started||S.done||S.mhp<=0||document.hidden||$('gate').classList.contains('on')||$('modal').classList.contains('on')||!$('idlep').hidden)return;S.qt+=dt;
   // nečinnost: bez stisku klávesy se do souboje a tréninku počítá nejvýš 90 s (pak se vlevo objeví okénko nečinnosti)
-  S.idle=(S.idle||0)+dt;if(S.idle<=IDLE){S.ft+=dt;trainAdd(dt)}else if(!S.idleMsg&&!ZK){S.idleMsg=true;msg('Stopky souboje stojí, dlouho se nic neděje. Napiš výsledek a pokračuj.','bad')}
+  S.idle=(S.idle||0)+dt;if(S.idle<=IDLE){S.ft+=dt;trainAdd(dt)}else if(!S.idleMsg&&!ZK){S.idleMsg=true;msg('Stopky souboje stojí, dlouho se nic neděje. Napište výsledek a pokračujte.','bad')}
   clock();
   if(!ZK&&!WATCH&&!busy&&S.idle>=IDLE_ASK&&$('idlep').hidden)idleAsk()},200);
 const IDLE=90000;
 // během počítání v souboji se nesmí přepnout jinam (jiná karta, okno, aplikace): hra pro hráče končí, ve výsledcích „odešel“
 function tabOut(){if(!DUEL||DUEL.state!=='playing'||!S||!S.started||S.done||ZK||WATCH)return;
   $('modal').classList.remove('on');document.body.classList.remove('idleq');busy=false;
-  lose('Během hry jsi přepnul jinam. Hra pro tebe skončila, ve výsledcích máš „odešel“.',true)}
+  lose('Během hry jste přepnuli jinam. Hra pro vás skončila, ve výsledcích máte „odešel“.',true)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)tabOut()});addEventListener('blur',tabOut);
 // ===== PŘIHLÁŠENÍ: děti s PINem, rodičovský kód, centrální kód =====
 // Dokud rodič nezaloží žádné dítě, hra běží volně bez přihlašování (jedno dítě nic nezadává).
@@ -1008,7 +1008,7 @@ function scrWho(){PM=false;G={mode:'who'};
   dbl($('gmon'),parentAsk)}
 function scrPin(k){if(!k)return scrWho();G={mode:'pin',k,pin:''};
   if(k.fail>=MAXF){gOn(`<h2>${esc(k.name)} 🔒</h2><p>PIN je zablokovaný po ${MAXF} špatných pokusech. Odblokuje ho rodič.</p><button class="gbtn go" id="gback">Zpět</button>`);$('gback').onclick=scrWho;return}
-  gOn(`<h2>${esc(k.name)}</h2><p>Zadej svůj PIN</p><div class="pinv" id="pinv"></div><p class="gmsg" id="gmsg"></p><div class="gpad">${['1','2','3','4','5','6','7','8','9','clr','0','del'].map(x=>`<button class="key${x.length>1?' del':''}" data-k="${x}" aria-label="${x==='del'?'Smazat číslici':x==='clr'?'Smazat vše':x}">${x==='del'?'⌫':x==='clr'?'C':x}</button>`).join('')}</div><button class="gbtn go" id="gok">Přihlásit</button><button class="gbtn" id="gback">Zpět</button>`);
+  gOn(`<h2>${esc(k.name)}</h2><p>Zadejte svůj PIN</p><div class="pinv" id="pinv"></div><p class="gmsg" id="gmsg"></p><div class="gpad">${['1','2','3','4','5','6','7','8','9','clr','0','del'].map(x=>`<button class="key${x.length>1?' del':''}" data-k="${x}" aria-label="${x==='del'?'Smazat číslici':x==='clr'?'Smazat vše':x}">${x==='del'?'⌫':x==='clr'?'C':x}</button>`).join('')}</div><button class="gbtn go" id="gok">Přihlásit</button><button class="gbtn" id="gback">Zpět</button>`);
   pinShow();
   $('gbox').onclick=e=>{const b=e.target.closest('.gpad .key');if(b)pinKey(b.dataset.k)};
   $('gok').onclick=pinGo;$('gback').onclick=scrWho}
@@ -1044,7 +1044,7 @@ function gateKey(e){
 function parentAsk(){if(busy||(S&&S.started)||$('modal').classList.contains('on'))return;
   if(!DEV.parent){scrSetParent();return}
   G={mode:'code'};
-  gOn(`<h2>Rodičovský přístup</h2><p>Zadej kód</p><input class="gin" id="gcode" type="password" inputmode="numeric" autocomplete="off"${DEV.plen?` maxlength="${DEV.plen}"`:''}><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Otevřít</button><button class="gbtn" id="gback">Zpět</button>`);
+  gOn(`<h2>Rodičovský přístup</h2><p>Zadejte kód</p><input class="gin" id="gcode" type="password" inputmode="numeric" autocomplete="off"${DEV.plen?` maxlength="${DEV.plen}"`:''}><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Otevřít</button><button class="gbtn" id="gback">Zpět</button>`);
   if(DEV.pfail>=MAXF)gMsg('Rodičovský kód je zamčený. Otevře ho jen centrální kód.');
   $('gback').onclick=gateHome;
   // správný kód otevře rodičovský režim hned při psaní; špatný se počítá jako pokus při plné délce nebo po Otevřít
@@ -1059,13 +1059,13 @@ async function codeTry(c,final){if(G.mode!=='code')return;
   $('gcode').value='';if(DEV.pfail<MAXF){DEV.pfail++;saveDev()}
   gMsg(DEV.pfail>=MAXF?'Rodičovský kód je zamčený. Otevře ho jen centrální kód.':'Špatný kód. '+pokusy(MAXF-DEV.pfail))}
 function scrSetParent(){G={mode:'set'};const back=PM?()=>panel():gateHome;
-  gOn(`<h2>Rodičovský kód</h2><p>Zvol rodičovský kód ze 6 číslic a zadej ho dvakrát.</p><input class="gin" id="gc1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Nový kód"><input class="gin" id="gc2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Znovu pro kontrolu"><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button><button class="gbtn" id="gback">Zpět</button>`);
+  gOn(`<h2>Rodičovský kód</h2><p>Zvolte rodičovský kód ze 6 číslic a zadejte ho dvakrát.</p><input class="gin" id="gc1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Nový kód"><input class="gin" id="gc2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Znovu pro kontrolu"><p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button><button class="gbtn" id="gback">Zpět</button>`);
   $('gback').onclick=back;
   $('gok').onclick=async()=>{const a=$('gc1').value,b=$('gc2').value;if(!/^\d{6}$/.test(a))return gMsg('Kód musí mít 6 číslic.');if(a!==b)return gMsg('Kódy se neshodují.');
     DEV.parent=await mkHash(a);DEV.plen=a.length;DEV.pfail=0;saveDev();panel('Rodičovský kód je uložený.')}}
 function panel(note){PM=true;G={mode:'panel'};lastAct=Date.now();const K=DEV.kids;
   gOn(`<h2>Rodičovský režim</h2><p class="gmsg ok" id="gmsg">${note?esc(note):''}</p>
-<div class="glist">${K.length?K.map(k=>`<div><b>${esc(k.name)}</b>${k.fail>=MAXF?' 🔒 zablokováno':''}<br>${k.fail>=MAXF?`<button class="gbtn go" data-a="unl" data-id="${k.id}">Odblokovat</button>`:''}<button class="gbtn" data-a="pin" data-id="${k.id}">Nový PIN</button><button class="gbtn" data-a="ren" data-id="${k.id}">Přejmenovat</button><button class="gbtn red" data-a="res" data-id="${k.id}">Vynulovat výsledky</button><button class="gbtn red" data-a="del" data-id="${k.id}">Odebrat</button></div>`).join('')+`<div><b>Nepřihlášený</b><br><button class="gbtn red" data-a="resn">Vynulovat výsledky</button></div>`:'<p class="tz">Zatím tu není žádné dítě, hra proto běží bez přihlašování. Když přidáš první dítě, nepřihlášené výsledky zmizí, dítě začne od nuly a od té doby se každé dítě přihlašuje svým PINem.</p>'}</div>
+<div class="glist">${K.length?K.map(k=>`<div><b>${esc(k.name)}</b>${k.fail>=MAXF?' 🔒 zablokováno':''}<br>${k.fail>=MAXF?`<button class="gbtn go" data-a="unl" data-id="${k.id}">Odblokovat</button>`:''}<button class="gbtn" data-a="pin" data-id="${k.id}">Nový PIN</button><button class="gbtn" data-a="ren" data-id="${k.id}">Přejmenovat</button><button class="gbtn red" data-a="res" data-id="${k.id}">Vynulovat výsledky</button><button class="gbtn red" data-a="del" data-id="${k.id}">Odebrat</button></div>`).join('')+`<div><b>Nepřihlášený</b><br><button class="gbtn red" data-a="resn">Vynulovat výsledky</button></div>`:'<p class="tz">Zatím tu není žádné dítě, hra proto běží bez přihlašování. Když přidáte první dítě, nepřihlášené výsledky zmizí, dítě začne od nuly a od té doby se každé dítě přihlašuje svým PINem.</p>'}</div>
 <button class="gbtn" data-a="add">Přidat dítě</button>${K.length?'<button class="gbtn red" data-a="resall">Vynulovat výsledky všem</button>':''}${K.length?'':'<button class="gbtn red" data-a="res">Vynulovat výsledky</button>'}<button class="gbtn" data-a="code">Změnit rodičovský kód</button><br><button class="gbtn go" data-a="done">Hotovo</button>`);
   $('gbox').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=kidById(b.dataset.id),a=b.dataset.a;
     if(a==='pin')scrKid(k,'pin');
@@ -1085,7 +1085,7 @@ function scrKid(k,mode){G={mode:'kid'};const nm=mode!=='pin',pn=mode!=='ren';
   gOn(`<h2>${mode==='add'?'Nové dítě':esc(k.name)}</h2>${nm?`<input class="gin" id="gname" maxlength="20" autocomplete="off" placeholder="Jméno" value="${k?esc(k.name):''}">`:''}${pn?`<p class="tz">PIN: 4 číslice</p><input class="gin" id="gp1" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="PIN"><input class="gin" id="gp2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="PIN znovu">`:''}<p class="gmsg" id="gmsg"></p><button class="gbtn go" id="gok">Uložit</button><button class="gbtn" id="gback">Zpět</button>`);
   $('gback').onclick=()=>panel();
   $('gok').onclick=async()=>{if(G.busy)return;let name,pin;
-    if(nm){name=$('gname').value.trim();if(!name)return gMsg('Napiš jméno.');if(DEV.kids.some(x=>x!==k&&x.name.toLowerCase()===name.toLowerCase()))return gMsg('Toto jméno už tu je.')}
+    if(nm){name=$('gname').value.trim();if(!name)return gMsg('Napište jméno.');if(DEV.kids.some(x=>x!==k&&x.name.toLowerCase()===name.toLowerCase()))return gMsg('Toto jméno už tu je.')}
     if(pn){const a=$('gp1').value,b=$('gp2').value;if(!/^\d{4}$/.test(a))return gMsg('PIN musí mít 4 číslice.');if(a!==b)return gMsg('PINy se neshodují.');G.busy=true;
       // každé dítě musí mít jiný PIN, jinak by se jedno přihlásilo za druhé
       for(const x of DEV.kids)if(x!==k&&await okHash(a,x.pin)){G.busy=false;return gMsg('Tento PIN už má jiné dítě, zvol jiný.')}
@@ -1148,7 +1148,7 @@ const duelRes=vz=>{const R=S.rec||{q:0,ok1:0,fix:0,nev:0};return{n:DUEL.name,ok1
 async function duelSend(R){if(!R||R.sent)return;
   // s výsledkem se posílá i seznam příkladů (L), aby VÝSLEDKY hráče viděl i ten, kdo ho sleduje
   try{await dbq(R.kod+'/kola/'+R.kolo+'/vysledky/'+R.pid,'PUT',{...R.res,L:(R.list||[]).map(x=>({a:x.a,op:x.op,b:x.b,res:x.res,st:x.st,t:x.t}))});R.sent=true;duelSave();duelBar()}
-  catch(e){let v=null;try{v=await dbq(R.kod+'/kola/'+R.kolo+'/vysledky/'+R.pid)}catch(x){}if(v){R.res=v;R.sent=true;duelSave();duelBar();duelLive();if(v.nd&&DUEL&&DUEL.last===R)msg('Zakladatel souboj uzavřel dřív, než jsi dopočítal. Ve výsledcích máš „nedohrál“.','bad');return}setTimeout(()=>duelSend(R),5000)}}
+  catch(e){let v=null;try{v=await dbq(R.kod+'/kola/'+R.kolo+'/vysledky/'+R.pid)}catch(x){}if(v){R.res=v;R.sent=true;duelSave();duelBar();duelLive();if(v.nd&&DUEL&&DUEL.last===R)msg('Zakladatel souboj uzavřel dřív, než jste dopočítali. Ve výsledcích máte „nedohrál“.','bad');return}setTimeout(()=>duelSend(R),5000)}}
 function duelSubmit(res,quiet){const D=DUEL;if(!D||D.state!=='playing')return;duelLiveTick(res.vz?'v':'d',res);
   if(res.vz&&S.rec&&(S.rec.L||[]).length<S.pc)recQ(res.od?'od':'vz');
   const R={kod:D.kod,pid:D.pid,name:D.name,kolo:D.kolo,set:D.set,res,list:((S.rec&&S.rec.L)||[]).slice(),sent:false};D.last=R;D.rng=null;histAdd(R);duelState('done');
@@ -1180,7 +1180,7 @@ async function watchPoll(){clearTimeout(WTimer);const D=DUEL,w=WATCH,p=$('dwatch
     if(!h)t='už není ve hře';
     else if(!on)t=h.pryc?'odešel ze hry':'zatím nehraje, čeká na souboj';
     else t=(L.st==='d'?'dopočítal(a) · ':L.st==='v'?'vzdal(a) se · ':'počítá · ')+`napoprvé ${L.ok1}, opraveno ${L.fix}, NEVÍM ${L.nev} · ${mmss(L.ft*1000)}`;
-    p.innerHTML=`<span>👁 Sleduješ hru: <b>${n}</b>${d.kolo&&k&&!k.zr?' · '+(k.c||d.kolo)+'. souboj':''}</span><span>${t}</span><button class="gbtn" id="wX">Zpět na moji hru</button>`;
+    p.innerHTML=`<span>👁 Sledujete hru: <b>${n}</b>${d.kolo&&k&&!k.zr?' · '+(k.c||d.kolo)+'. souboj':''}</span><span>${t}</span><button class="gbtn" id="wX">Zpět na moji hru</button>`;
     $('wX').onclick=()=>watchSet(null);
     // vykreslení cizí hry přes dočasný stav; vlastní stav se hned vrátí
     const keep=S;WREND=true;
@@ -1208,14 +1208,14 @@ function duelClosed(){const D=DUEL;if(!D||D.closed||D.host)return;D.closed=true;
 function duelDrop(){watchSet(null);HIST.length=0;DUEL=null;duelSave();duelBar();busy=false;S=fresh();newQ();ask();render();save();if(!$('modal').classList.contains('on'))duelForm()}
 function duelLeave(){if(DUEL&&DUEL.state==='playing')return;ZK=false;watchSet(null);HIST.length=0;duelEnd();duelGone();DUEL=null;duelSave();duelBar();$('modal').classList.remove('on');
   S=fresh();newQ();ask();render();save()}
-function duelLock(){if(!duelLocked())return false;render();msg(DUEL.host?'Během souboje se nastavení ani bručoun měnit nedá. Změníš je po dohrání, před dalším soubojem.':'Bručouna a příklady vybírá zakladatel.','bad');return true}
+function duelLock(){if(!duelLocked())return false;render();msg(DUEL.host?'Během souboje se nastavení ani bručoun měnit nedá. Změníte je po dohrání, před dalším soubojem.':'Bručouna a příklady vybírá zakladatel.','bad');return true}
 // zakladatel: další kolo s tím, co má právě nastavené
 async function duelNext(){const D=DUEL;if(!D||!D.host||D.closed||D.state!=='done'||busy||S.started||hostCanCancel())return;
   const set=curSet(),kolo=D.kolo+1;
   try{const ko=await dbq(D.kod+'/kola'),A=Object.entries(ko||{}).filter(([,x])=>x),zr=new Set(A.filter(([,x])=>x.zr).map(([,x])=>x.zr));
     set.c=A.filter(([n,x])=>typeof x.seed==='number'&&!x.zrus&&!zr.has(+n)).length+1;
     await dbq(D.kod+'/kola/'+kolo,'PUT',{...set,t:TS});await dbq(D.kod+'/kolo','PUT',kolo)}
-  catch(e){msg('Nejde se spojit se serverem. Zkus to znovu.','bad');return}
+  catch(e){msg('Nejde se spojit se serverem. Zkuste to znovu.','bad');return}
   if(DUEL!==D)return;$('modal').classList.remove('on');
   // i zakladatel si souboj spouští sám tlačítkem START, stopky mu běží až od té chvíle
   D.kolo=kolo;D.set=set;duelState('wait');duelSettings();newQ();ask();render();save();
@@ -1247,7 +1247,7 @@ function hvSeen(d){const D=DUEL;if(!D||!d)return;const now=Date.now()+SOFF;
   hvCheck();hvRender()}
 // zablokovat / po souboji zase připojit
 function hvCheck(){const D=DUEL,b=hvBlocked();
-  if(HV&&b){const k=HV.kod;hvLeave();HVBACK=k;msg('Hovor je během souboje zablokovaný. Až dopočítáš, připojíš se znovu.','ok');return}
+  if(HV&&b){const k=HV.kod;hvLeave();HVBACK=k;msg('Hovor je během souboje zablokovaný. Až dopočítáte, připojíte se znovu.','ok');return}
   if(!HV&&HVBACK&&D&&!D.closed&&HVBACK===D.kod&&!b){HVBACK=null;hvJoin(true)}
   // zakladatel mě během počítání povolil: připojit sám (jen když je mikrofon už povolený, aby se uprostřed počítání neptal prohlížeč)
   else if(!HV&&D&&!D.closed&&!D.host&&!b&&hvCounting()){const k=D.kod+':'+D.kolo+':'+hvList();if(HVTRY!==k){HVTRY=k;
@@ -1255,13 +1255,13 @@ function hvCheck(){const D=DUEL,b=hvBlocked();
     if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'microphone'}).then(r=>{if(r.state==='granted')go();else hvRender()}).catch(()=>{});}}
   if(HVBACK&&(!D||D.closed||HVBACK!==D.kod))HVBACK=null}
 async function hvJoin(back){const D=DUEL;if(!D||D.closed||HV)return;
-  if(hvBlocked()){msg('Během souboje je hovor zablokovaný, dokud nedopočítáš.','bad');return}
+  if(hvBlocked()){msg('Během souboje je hovor zablokovaný, dokud nedopočítáte.','bad');return}
   if(!hvOk()){msg('Tento prohlížeč hlasový hovor neumí.','bad');return}
   let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
-  catch(e){msg(back?'Mikrofon se nepodařilo zapnout, hovor se znovu nepřipojil. Klikni na Hovor.':'Bez povolení mikrofonu hovor nejde. Povol mikrofon v prohlížeči a zkus to znovu.','bad');hvRender();return}
+  catch(e){msg(back?'Mikrofon se nepodařilo zapnout, hovor se znovu nepřipojil. Klikněte na Hovor.':'Bez povolení mikrofonu hovor nejde. Povolte mikrofon v prohlížeči a zkuste to znovu.','bad');hvRender();return}
   if(DUEL!==D||D.closed||HV||hvBlocked()){st.getTracks().forEach(t=>t.stop());return}
   HV={kod:D.kod,pid:D.pid,g:hvRid(),stream:st,muted:false,peers:{},done:{},busy:false,beat:0};
-  hvRender();if(back&&!hvCounting())msg('Dopočítal jsi, jsi zase v hovoru s těmi, kdo už skončili.','ok');
+  hvRender();if(back&&!hvCounting())msg('Dopočítali jste, jste zase v hovoru s těmi, kdo už skončili.','ok');
   hvLoop();HV.tick=setInterval(hvLoop,1500)}
 function hvLeave(){const H=HV;if(!H)return;HV=null;HVBACK=null;clearInterval(H.tick);
   for(const id of Object.keys(H.peers))hvDrop(id,H);
@@ -1314,10 +1314,10 @@ function hvRender(){const el=$('hovor'),D=DUEL;if(!el)return;
     const lab=!v?'nikdo':v==='*'?'všichni':P.filter(([id])=>L.includes(id)).map(([,h])=>esc(h.n)).join(', ')||'nikdo';
     sel=`<div class="hvsel"><span class="hvq">🎙 Během počítání se mnou mluví: <b>${lab}</b> <span class="dm">(platí od Připravit se na start)</span></span><label><input type="radio" name="hvs" data-v=""${!v?' checked':''}> Nikdo</label><label><input type="radio" name="hvs" data-v="*"${v==='*'?' checked':''}> Všichni</label>`+P.map(([id,h])=>`<label><input type="checkbox" data-id="${id}"${L.includes(id)?' checked':''}> ${esc(h.n)}</label>`).join('')+(P.length?'':' <span class="dm">· jména hráčů se tu objeví, až se připojí</span>')+'</div>'}
   if(H){const ps=Object.values(H.peers),names=HVIN.slice(),ok=ps.filter(p=>p.pc.connectionState==='connected').length;
-    t=`🎧 <b>V hovoru</b>${cnt&&!D.host?' <span class="dm">(během počítání jen se zakladatelem)</span>':''}${H.muted?' <span class="dm">(mikrofon vypnutý)</span>':''}: `+(names.length?names.map(n=>`<span class="hp">${esc(n)}</span>`).join(', ')+(ok<names.length?' <span class="dm">· připojuji…</span>':''):'<span class="dm">zatím nikdo další, počkej na ostatní</span>');
+    t=`🎧 <b>V hovoru</b>${cnt&&!D.host?' <span class="dm">(během počítání jen se zakladatelem)</span>':''}${H.muted?' <span class="dm">(mikrofon vypnutý)</span>':''}: `+(names.length?names.map(n=>`<span class="hp">${esc(n)}</span>`).join(', ')+(ok<names.length?' <span class="dm">· připojuji…</span>':''):'<span class="dm">zatím nikdo další, počkejte na ostatní</span>');
     bt=`<button class="gbtn" id="hvMute">${H.muted?'🎙 Zapnout mikrofon':'🔇 Vypnout mikrofon'}</button><button class="gbtn red" id="hvOff">Zavěsit</button>`}
-  else if(!D.host&&cnt&&!b){t='🎧 <b>Zakladatel s tebou chce během počítání mluvit.</b>';bt=`<button class="gbtn go" id="hvOn">Připojit se k hovoru</button>`}
-  else{t='🎧 <b>Hovor</b> '+(b?'<span class="dm">je během souboje zablokovaný, dokud nedopočítáš'+(HVBACK?'. Potom se připojíš znovu.':'.')+'</span>':HVIN.length?'<span class="dm">· mluví: '+HVIN.map(esc).join(', ')+'</span>':'<span class="dm">· hlasem s ostatními pod tímto kódem</span>');
+  else if(!D.host&&cnt&&!b){t='🎧 <b>Zakladatel s vámi chce během počítání mluvit.</b>';bt=`<button class="gbtn go" id="hvOn">Připojit se k hovoru</button>`}
+  else{t='🎧 <b>Hovor</b> '+(b?'<span class="dm">je během souboje zablokovaný, dokud nedopočítáte'+(HVBACK?'. Potom se připojíte znovu.':'.')+'</span>':HVIN.length?'<span class="dm">· mluví: '+HVIN.map(esc).join(', ')+'</span>':'<span class="dm">· hlasem s ostatními pod tímto kódem</span>');
     bt=b?(HVBACK?'<button class="gbtn red" id="hvNo">Nepřipojovat</button>':''):`<button class="gbtn go" id="hvOn">Připojit se k hovoru</button>`}
   const h=`<span class="hvt">${t}</span>${bt}${sel}`;if(el._h===h)return;el._h=h;el.innerHTML=h;
   const ds=el.querySelector('.hvsel');if(ds){
@@ -1340,10 +1340,10 @@ function chatBusy(){return!chatMode()}
 const hostCanCancel=()=>{const D=DUEL;if(!D||!D.host||D.closed||!D.kolo||D.zrus===D.kolo)return false;
   if(D.state==='wait'||D.state==='playing')return true;chInit();return roundOpen(CH.kod===D.kod?CH.d:null)};
 function cancelAsk(){const D=DUEL;
-  modal(`<h2>Nová hra?</h2><p>Tato hra se všem ukončí. Nic se nezapíše a nikomu se neukáže výsledek.</p><p class="dm">Potom můžeš změnit bručouna nebo příklady a kliknout na „Připravit se na start“.</p><button class="btn" id="zN">Hrát dál</button><button class="btn red" id="zY">Ukončit hru</button>`);
+  modal(`<h2>Nová hra?</h2><p>Tato hra se všem ukončí. Nic se nezapíše a nikomu se neukáže výsledek.</p><p class="dm">Potom můžete změnit bručouna nebo příklady a kliknout na „Připravit se na start“.</p><button class="btn" id="zN">Hrát dál</button><button class="btn red" id="zY">Ukončit hru</button>`);
   $('zN').onclick=()=>$('modal').classList.remove('on');
   $('zY').onclick=async()=>{const n=D.kolo;$('zY').disabled=true;
-    try{await dbq(D.kod+'/kola/'+(n+1),'PUT',{zr:n,t:TS});await dbq(D.kod+'/kolo','PUT',n+1)}catch(e){$('modal').classList.remove('on');$('zY').disabled=false;msg('Nejde se spojit se serverem. Zkus to znovu.','bad');return}
+    try{await dbq(D.kod+'/kola/'+(n+1),'PUT',{zr:n,t:TS});await dbq(D.kod+'/kolo','PUT',n+1)}catch(e){$('modal').classList.remove('on');$('zY').disabled=false;msg('Nejde se spojit se serverem. Zkuste to znovu.','bad');return}
     if(DUEL===D){duelCancel(n,true);D.kolo=n+1;D.zrus=n+1;duelSave();duelBar();render()}}}
 // UZAVŘÍT SOUBOJ: výsledky zůstanou; kdo ještě nedohrál (nebo nezačal), má „nedohrál“ a jeho hra se zastaví
 function closeAsk(){const D=DUEL;
@@ -1353,7 +1353,7 @@ function closeAsk(){const D=DUEL;
     try{const d=await dbq(D.kod),k=d&&d.kola&&d.kola[n];if(!d||d.kolo!==n||!k||k.zr)throw 0;const V=k.vysledky||{};
       await Promise.allSettled(Object.entries(d.hraci||{}).filter(([id,h])=>!V[id]&&!h.pryc&&!(h.od>=n)).map(([id,h])=>dbq(D.kod+'/kola/'+n+'/vysledky/'+id,'PUT',{n:h.n,ok1:0,fix:0,nev:0,q:0,pc:D.set.pc,tt:0,vz:true,nd:1,t:TS})));
       const d2=await dbq(D.kod);$('modal').classList.remove('on');if(DUEL!==D)return;ndCheck(d2);chatRender(d2);duelLive(d2);render();if(!S.started)ask();msg('Souboj je uzavřený. Výsledky zůstaly.','ok')}
-    catch(e){$('modal').classList.remove('on');msg('Nejde se spojit se serverem. Zkus to znovu.','bad')}}}
+    catch(e){$('modal').classList.remove('on');msg('Nejde se spojit se serverem. Zkuste to znovu.','bad')}}}
 // zakladatel souboj uzavřel a já mám „nedohrál“: moje hra se zastaví
 function ndCheck(d){const D=DUEL;if(!D||!d||d.kolo!==D.kolo||D.state==='done')return;const k=d.kola&&d.kola[D.kolo],v=k&&k.vysledky&&k.vysledky[D.pid];if(!v||!v.nd)return;
   const was=D.state==='playing';if(was&&S.rec&&(S.rec.L||[]).length<S.pc)recQ('nd');
@@ -1361,7 +1361,7 @@ function ndCheck(d){const D=DUEL;if(!D||!d||d.kolo!==D.kolo||D.state==='done')re
   D.last=R;D.rng=null;histAdd(R);PEND={};
   $('modal').classList.remove('on');document.body.classList.remove('idleq');
   busy=false;S.started=false;S=fresh();newQ();duelState('done');ask();render();save();duelLive(d);
-  msg(was?'Zakladatel souboj uzavřel. Nedohrál jsi, ve výsledcích máš „nedohrál“.':'Zakladatel souboj uzavřel dřív, než jsi začal.','bad')}
+  msg(was?'Zakladatel souboj uzavřel. Nedohráli jste, ve výsledcích máte „nedohrál“.':'Zakladatel souboj uzavřel dřív, než jste začali.','bad')}
 // zrušené kolo: hra se zastaví, kolo zmizí z výsledků i z Mých soubojů, čeká se na nové „Připravit se na start“
 function duelCancel(n,mine){const D=DUEL;if(!D||D.zrus===n)return;
   D.zrus=n;D.rng=null;if(D.last&&D.last.kolo===n)D.last=null;
@@ -1370,7 +1370,7 @@ function duelCancel(n,mine){const D=DUEL;if(!D||D.zrus===n)return;
   if(SHOWN&&SHOWN.kod===D.kod&&SHOWN.kolo===n)SHOWN=null;
   $('modal').classList.remove('on');document.body.classList.remove('idleq');
   busy=false;S.started=false;S=fresh();newQ();duelState('done');ask();render();save();duelLive();
-  msg(mine?'Hra je ukončená, nic se nezapsalo. Změň bručouna nebo příklady a klikni na „Připravit se na start“.':'Zakladatel hru ukončil, nic se nezapsalo. Počkej na novou hru.','ok')}
+  msg(mine?'Hra je ukončená, nic se nezapsalo. Změňte bručouna nebo příklady a klikněte na „Připravit se na start“.':'Zakladatel hru ukončil, nic se nezapsalo. Počkejte na novou hru.','ok')}
 function chatRender(d){chInit();const D=DUEL,el=$('chat');
   if(!D||D.closed){el.hidden=true;CH={kod:null,d:null,last:''};return}
   el.hidden=!chatMode();
@@ -1381,16 +1381,16 @@ function chatRender(d){chInit();const D=DUEL,el=$('chat');
   const key=M.map(x=>x.t).join(',');
   if(key!==CH.last){CH.last=key;const L=$('chList'),down=L.scrollHeight-L.scrollTop-L.clientHeight<40;
     const tm=t=>t?new Date(t).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'}):'';
-    L.innerHTML=M.length?M.map(x=>`<p class="${x.pid===D.pid?'me':''}"><b>${esc(x.n)}${x.pid===D.pid?' (ty)':''}:</b>${esc(x.m)}<span class="ct">${tm(x.t)}</span></p>`).join(''):'<p class="ce">Zatím žádná zpráva. Zprávy zmizí minutu poté, co všichni dopočítají.</p>';
+    L.innerHTML=M.length?M.map(x=>`<p class="${x.pid===D.pid?'me':''}"><b>${esc(x.n)}${x.pid===D.pid?' (vy)':''}:</b>${esc(x.m)}<span class="ct">${tm(x.t)}</span></p>`).join(''):'<p class="ce">Zatím žádná zpráva. Zprávy zmizí minutu poté, co všichni dopočítají.</p>';
     if(down||M.length&&M[M.length-1].pid===D.pid)L.scrollTop=L.scrollHeight}
   const lock=chatBusy();$('chIn').disabled=$('chSend').disabled=lock;
-  $('chLock').textContent=!lock&&open?'Ostatní ještě počítají. Tvoje zprávy uvidí, až skončí.':''}
+  $('chLock').textContent=!lock&&open?'Ostatní ještě počítají. Vaše zprávy uvidí, až skončí.':''}
 $('chForm').onsubmit=async e=>{e.preventDefault();const D=DUEL,inp=$('chIn');if(!D||D.closed||chatBusy())return chatRender();
   const m=inp.value.trim().replace(/\s+/g,' ').slice(0,200);if(!m)return;
   $('chSend').disabled=true;
   try{await dbq(D.kod+'/chat/c'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),'PUT',{n:D.name,pid:D.pid,m,t:TS});inp.value='';
     const d=await dbq(D.kod);if(DUEL===D)chatRender(d)}
-  catch(err){$('chLock').textContent='Zprávu se nepodařilo odeslat. Zkus to znovu.';$('chSend').disabled=false}};
+  catch(err){$('chLock').textContent='Zprávu se nepodařilo odeslat. Zkuste to znovu.';$('chSend').disabled=false}};
 // pořadí posledního dohraného souboje přímo na stránce; jen po dohrání (stav done), po „Připravit se na start“, během počítání a po NOVÁ HRA (zrušené kolo) zmizí
 async function duelLive(d){const el=$('dlive'),D=DUEL,L=D&&D.last;
   if(!D||!L||D.state!=='done'||D.zrus===D.kolo){el.innerHTML='';return}
@@ -1398,7 +1398,7 @@ async function duelLive(d){const el=$('dlive'),D=DUEL,L=D&&D.last;
   if(DUEL!==D||D.last!==L||!d||!d.kola)return;if(D.state!=='done'||D.zrus===D.kolo){el.innerHTML='';return}
   el.innerHTML='<h4>Pořadí · '+cno(L.set,L.kolo)+'. souboj</h4>'+duelTable(d.kola[L.kolo],L,d.hraci,d.kolo)}
 function duelBar(){chatRender();hvRender();if(!DUEL||DUEL.state!=='done'||!DUEL.last||DUEL.zrus===DUEL.kolo)$('dlive').innerHTML='';const b=$('duelbar');if(!DUEL){b.classList.remove('on');b.innerHTML='';return}const D=DUEL;b.classList.add('on');
-  const st=D.state==='wait'?`<span>V souboji: <b id="dpl">${esc(D.name)}</b></span>`:D.state==='playing'?'<span class="dm">Počítáš. Výsledky ostatních uvidíš, až skončíš.</span>':(D.last?`<span>${cno(D.last.set,D.last.kolo)}. souboj ${D.last.res&&D.last.res.nd?'skončil, nedohrál jsi':D.last.res&&D.last.res.od?'skončil, odešel jsi':D.last.res&&D.last.res.vz?'skončil, vzdal ses':'dopočítán'}${!D.last.sent?', odesílám…':''}.</span>`:'')+`<span>Ve hře: <b id="dpl">${esc(D.name)}</b></span>`+(D.host?'':`<span class="dm">Počkej, až zakladatel spustí ${D.kolo?'další ':''}souboj.</span>`);
+  const st=D.state==='wait'?`<span>V souboji: <b id="dpl">${esc(D.name)}</b></span>`:D.state==='playing'?'<span class="dm">Počítáte. Výsledky ostatních uvidíte, až skončíte.</span>':(D.last?`<span>${cno(D.last.set,D.last.kolo)}. souboj ${D.last.res&&D.last.res.nd?'skončil, nedohráli jste':D.last.res&&D.last.res.od?'skončil, odešli jste':D.last.res&&D.last.res.vz?'skončil, vzdali jste se':'dopočítán'}${!D.last.sent?', odesílám…':''}.</span>`:'')+`<span>Ve hře: <b id="dpl">${esc(D.name)}</b></span>`+(D.host?'':`<span class="dm">Počkejte, až zakladatel spustí ${D.kolo?'další ':''}souboj.</span>`);
   b.innerHTML=`<span class="dkod">⚔ Kód <span class="dk">${D.kod}</span></span><div class="dinfo">${D.set&&D.kolo?(D.zrus===D.kolo?`<span class="dm">Hra ukončena, nic se nezapsalo.</span>`:`<span class="dm">${cno(D.set,D.kolo)}. souboj: ${esc(duelDesc(D.set))}</span>`):''}${st}</div><div class="dbtns">`+
     (D.state==='done'&&D.last?'<button class="gbtn" id="dShow">Výsledky</button>':'')+
     (D.state!=='playing'?'<button class="gbtn" id="dShare" title="Poslat kamarádovi odkaz na Souboj a kód hry">📨 Sdílet</button>':'')+
@@ -1410,13 +1410,13 @@ function duelBar(){chatRender();hvRender();if(!DUEL||DUEL.state!=='done'||!DUEL.
 // okno: e-mail kamaráda (neukládá se) → Gmail (v prohlížeči; volitelně z vybraného účtu, ten se pamatuje jen v tomto prohlížeči)
 // nebo jiný e-mail (výchozí poštovní program), případně nabídka sdílení zařízení (WhatsApp, zprávy…)
 function duelShare(kod){const url=location.origin+location.pathname,sub='Pozvánka na Kouzelné počty – souboj',
-  txt=`Pojď si se mnou zahrát Kouzelné počty – souboj!\nOtevři odkaz, napiš své jméno a kód hry: ${kod}\n${url}`;
+  txt=`Pojďte si se mnou zahrát Kouzelné počty – souboj!\nOtevřete odkaz, napište své jméno a kód hry: ${kod}\n${url}`;
   let od='';try{od=localStorage.getItem('kpd-od')||''}catch(e){}
   const okMail=s=>/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(s);
-  modal(`<h2>Sdílet hru ${kod}</h2><p class="dm">Pošli kamarádovi odkaz na Souboj a kód hry.</p>
+  modal(`<h2>Sdílet hru ${kod}</h2><p class="dm">Pošlete kamarádovi odkaz na Souboj a kód hry.</p>
 <input class="gin" id="shTo" type="email" maxlength="80" autocomplete="off" placeholder="E-mail kamaráda">
 <button class="btn" id="shG">Poslat přes Gmail</button><button class="btn" id="shM">Poslat jiným e-mailem</button>${navigator.share?'<button class="btn" id="shS">Sdílet jinak (WhatsApp, zprávy…)</button>':''}
-<details class="dm" style="margin:8px 0"><summary>Gmail posílá z jiného účtu?</summary><p>Napiš, ze kterého e-mailu se má posílat. Pamatuje se jen v tomto prohlížeči.</p><input class="gin" id="shOd" type="email" maxlength="80" autocomplete="off" placeholder="Můj e-mail v Gmailu" value="${esc(od)}"></details>
+<details class="dm" style="margin:8px 0"><summary>Gmail posílá z jiného účtu?</summary><p>Napište, ze kterého e-mailu se má posílat. Pamatuje se jen v tomto prohlížeči.</p><input class="gin" id="shOd" type="email" maxlength="80" autocomplete="off" placeholder="Můj e-mail v Gmailu" value="${esc(od)}"></details>
 <p class="gmsg" id="shMsg"></p><button class="btn" id="dX">Zavřít</button>`);mhead('dX');
   const close=()=>$('modal').classList.remove('on'),err=t=>{$('shMsg').textContent=t},to=()=>$('shTo').value.trim();
   $('dX').onclick=close;
@@ -1427,7 +1427,7 @@ function duelShare(kod){const url=location.origin+location.pathname,sub='Pozván
   if($('shS'))$('shS').onclick=()=>{navigator.share({title:sub,text:txt}).catch(()=>{});close()};
   $('shTo').focus()}
 function duelLeaveAsk(){if(!DUEL)return;if(!DUEL.host){
-  modal(`<h2>Odejít ze hry?</h2><p>Opravdu chceš odejít z kódu ${DUEL.kod}?</p><p class="dm">Pod stejným jménem se můžeš vrátit, ale rozehraný souboj už nedohraješ. Hrát budeš až od dalšího souboje.</p><button class="btn" id="qN">Zůstat</button><button class="btn red" id="qY">Odejít</button>`);
+  modal(`<h2>Odejít ze hry?</h2><p>Opravdu chcete odejít z kódu ${DUEL.kod}?</p><p class="dm">Pod stejným jménem se můžete vrátit, ale rozehraný souboj už nedohrajete. Hrát budete až od dalšího souboje.</p><button class="btn" id="qN">Zůstat</button><button class="btn red" id="qY">Odejít</button>`);
   $('qN').onclick=()=>$('modal').classList.remove('on');$('qY').onclick=()=>duelLeave();return}
   modal(`<h2>Ukončit kód ${DUEL.kod}?</h2><p>Hra skončí všem, kdo jsou pod tímto kódem. Kód přestane platit a pod ním se už nehraje.</p><button class="btn" id="qN">Zpět</button><button class="btn red" id="qY">Ukončit</button>`);
   $('qN').onclick=()=>$('modal').classList.remove('on');$('qY').onclick=()=>duelLeave()}
@@ -1436,7 +1436,7 @@ setInterval(async()=>{const D=DUEL;if(!D||D.closed||document.hidden)return;let d
   // pořadí na stránce: doplňuje se, jak kdo dopočítá; vidí ho jen ten, kdo už souboj dopočítal
   duelLive(d);chatRender(d);hvSeen(d);
   if(d&&d.t&&!d.konec&&typeof d.host==='string'){const h=d.host===D.pid;if(h!==D.host){D.host=h;duelSave();duelBar();render();
-    if(!S.started&&!busy){ask();msg(h?'Hru zase řídíš ty: vybíráš bručouna a spouštíš souboje.':'Hru teď řídí někdo jiný. Hraješ jako účastník.','ok')}}}
+    if(!S.started&&!busy){ask();msg(h?'Hru zase řídíte vy: vybíráte bručouna a spouštíte souboje.':'Hru teď řídí někdo jiný. Hrajete jako účastník.','ok')}}}
   if(d&&d.t&&!d.konec&&!hostAlive(d)){dbq(D.kod+'/konec','PUT',TS).catch(()=>{});duelClosed();return}
   if(!d||d.konec||!d.t){if(D.host)duelDrop();else duelClosed();return}
   // členové (c) zeleně, hosté (připojení jen kódem) normálně
@@ -1461,7 +1461,7 @@ function hostAlive(d){const D=DUEL;if(!D||D.host||!d||typeof d.host!=='string')r
   if(HB.kod!==D.kod||HB.v!==v){HB={kod:D.kod,v,at:Date.now()};return true}
   return Date.now()-HB.at<HOSTGONE}
 const dmsg=t=>{const m=$('dmsg');if(m)m.textContent=t};
-const duelName=()=>{const n=($('dName').value||'').trim().replace(/\s+/g,' ');if(!n){dmsg('Napiš své jméno.');$('dName').focus();return null}return n.slice(0,20)};
+const duelName=()=>{const n=($('dName').value||'').trim().replace(/\s+/g,' ');if(!n){dmsg('Napište své jméno.');$('dName').focus();return null}return n.slice(0,20)};
 let dBusy=false,LASTNAME='';
 // novou hru smí založit jen přihlášené dítě, které přišlo z Kouzelných počtů (tlačítko Souboj); kdo Souboj otevře přímo, se může jen připojit kódem
 // zobrazená jména: stejná jména hráčů, kteří jsou ve hře, se očíslují podle pořadí připojení (Michal, Michal 2, Michal 3); skutečné jméno zůstává beze změny
@@ -1474,8 +1474,8 @@ function canNew(){try{return sessionStorage.getItem('kpd-host')==='1'}catch(e){r
 // jména dětí založených v Kouzelných počtech na tomto zařízení (stejný původ stránek, klíč kn-dev)
 function memberNames(){try{return(JSON.parse(localStorage.getItem('kn-dev')||'null')?.kids||[]).map(k=>String(k.name).toLowerCase())}catch(e){return[]}}
 function duelForm(){const nm=LASTNAME,host=canNew();
-  modal(`<h2>${host?'Souboj':'Připojit se k souboji'}</h2>${host?'':'<p>Zadej své jméno a kód hry, který ti dal kamarád, jenž souboj založil.</p>'}
-<div class="dform"><b>Jak se jmenuješ?</b><input class="gin" id="dName" maxlength="20" autocomplete="off" value="${esc(nm)}"></div>
+  modal(`<h2>${host?'Souboj':'Připojit se k souboji'}</h2>${host?'':'<p>Zadejte své jméno a kód hry, který vám dal ten, kdo souboj založil.</p>'}
+<div class="dform"><b>Vaše jméno</b><input class="gin" id="dName" maxlength="20" autocomplete="off" value="${esc(nm)}"></div>
 ${host?'<div class="dform drow"><button class="btn" id="dNew">Nová hra</button><button class="btn" id="dJoin">Připojit se ke hře</button></div>':''}
 <div class="dform" id="dJoinBox"${host?' hidden':''}><b>Kód hry</b><input class="gin dcodein" id="dCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="_ _ _ _"></div>
 <p class="gmsg" id="dmsg"></p><button class="btn" id="dHelp">Jak hrát?</button>${HIST.length?'<button class="btn" id="dH">Moje souboje</button>':''}<button class="btn" id="dFX">Zavřít</button>`);
@@ -1495,23 +1495,23 @@ async function duelCreate(){if(dBusy)return;const n=duelName();if(!n)return;dBus
     // nový kód začíná vždy s čísly pod sebou; vedle sebe jen když to zakladatel ručně změní (dělení je vždy vedle sebe)
     S.lay='v';savePref();
     await duelJoined(kod,0,null,n,true,pid)}
-  catch(e){dmsg('Nejde se spojit se serverem. Zkus to znovu.')}
+  catch(e){dmsg('Nejde se spojit se serverem. Zkuste to znovu.')}
   dBusy=false}
 async function duelJoin(){if(dBusy)return;const n=duelName();if(!n)return;const c=$('dCode').value.trim();
   if(!/^\d{4}$/.test(c)){dmsg('Kód má 4 číslice.');$('dCode').focus();return}
   dBusy=true;dmsg('');$('dCode').disabled=true;
   try{const d=await dbq(c),k=d&&d.kola&&d.kola[d.kolo];
-    if(!d||!d.t||(d.kolo&&(!k||typeof k.seed!=='number'&&!k.zr)))dmsg('Takový kód neexistuje. Zkontroluj číslice.');
+    if(!d||!d.t||(d.kolo&&(!k||typeof k.seed!=='number'&&!k.zr)))dmsg('Takový kód neexistuje. Zkontrolujte číslice.');
     else if(d.konec||!(d.t>Date.now()-DAY))dmsg('Kód už neplatí: zakladatel hru ukončil.');
     else if(k&&!MONS[k.m]||k&&![3,5,10,15].includes(k.pc))dmsg('Souboj má neplatné nastavení.');
     // host (připojený jen kódem) se nesmí jmenovat jako člen: ani jako člen v této hře (i když odešel), ani jako dítě založené v Kouzelných počtech na tomto zařízení
-    else if(!canNew()&&(Object.values(d.hraci||{}).some(h=>h.c&&String(h.n).toLowerCase()===n.toLowerCase())||memberNames().includes(n.toLowerCase())))dmsg('Toto jméno patří přihlášenému hráči. Napiš jiné.');
+    else if(!canNew()&&(Object.values(d.hraci||{}).some(h=>h.c&&String(h.n).toLowerCase()===n.toLowerCase())||memberNames().includes(n.toLowerCase())))dmsg('Toto jméno patří přihlášenému hráči. Napište jiné.');
     // stejné jméno se hlídá jen mezi členy navzájem a mezi hosty navzájem: člen (zelený) se smí jmenovat jako host, rozliší je barva
-    else if(Object.values(d.hraci||{}).some(h=>!h.pryc&&String(h.n).toLowerCase()===n.toLowerCase()&&!!h.c===canNew()))dmsg('Toto jméno už ve hře je. Napiš jiné.');
+    else if(Object.values(d.hraci||{}).some(h=>!h.pryc&&String(h.n).toLowerCase()===n.toLowerCase()&&!!h.c===canNew()))dmsg('Toto jméno už ve hře je. Napište jiné.');
     // kdo odešel a vrací se pod stejným jménem, rozehraný souboj už nehraje; začne až dalším
     else if(Object.values(d.hraci||{}).some(h=>h.pryc&&String(h.n).toLowerCase()===n.toLowerCase()&&!!h.c===canNew()))await duelJoined(c,d.kolo||0,null,n,false,null,d.kolo||0);
     else await duelJoined(c,d.kolo||0,k&&!k.zrus&&!k.zr?setOf(k):null,n,false)}
-  catch(e){dmsg('Nejde se spojit se serverem. Zkus to znovu.')}
+  catch(e){dmsg('Nejde se spojit se serverem. Zkuste to znovu.')}
   dBusy=false;const ci=$('dCode');if(ci&&!DUEL){ci.disabled=false;ci.value='';ci.focus()}}
 const newPid=()=>'p'+Date.now().toString(36)+Math.floor(Math.random()*1e8).toString(36);
 async function duelJoined(kod,kolo,set,n,host,pid,od){
@@ -1522,10 +1522,10 @@ async function duelJoined(kod,kolo,set,n,host,pid,od){
   DUEL={kod,pid,name:n,host,kolo,set,state:set?'wait':'done',at:Date.now()};duelSave();
   $('modal').classList.remove('on');
   S.started=false;if(set)duelSettings();else S=fresh();newQ();ask();render();save();duelBar();
-  if(host)duelInfo(true);else if(od)msg('Vítej zpět. Rozehraný souboj už nedohraješ, počkej na další.','ok');else msg(set?'Jsi v souboji. Až budeš připravený, klikni na START u bručouna.':'Jsi ve hře. Počkej, až zakladatel spustí souboj.','ok')}
+  if(host)duelInfo(true);else if(od)msg('Vítejte zpět. Rozehraný souboj už nedohrajete, počkejte na další.','ok');else msg(set?'Jste v souboji. Až budete připraveni, klikněte na START u bručouna.':'Jste ve hře. Počkejte, až zakladatel spustí souboj.','ok')}
 function duelInfo(created){const D=DUEL;
-  const t=D.host?(hostWait()?`Vyber bručouna a příklady a klikni u bručouna na <b>${nextLbl()}</b>. Teprve potom se všem ukáže START.`:'Klikni na <b>START</b> u bručouna.'):(D.state==='done'?'Počkej, až zakladatel spustí hru.':'Klikni na <b>START</b> u bručouna.');
-  modal(`<h2>${created?'Nová hra':'Hra'}</h2><p>${D.host?'Řekni ostatním kód:':'Kód hry:'}</p><div class="dcode">${D.kod}</div><p>${t}</p><button class="btn" id="dX">Zavřít</button>${created?'':`<button class="btn red" id="dL">${D.host?'Ukončit kód':'Odejít'}</button>`}`);mhead('dX');
+  const t=D.host?(hostWait()?`Vyberte bručouna a příklady a klikněte u bručouna na <b>${nextLbl()}</b>. Teprve potom se všem ukáže START.`:'Klikněte na <b>START</b> u bručouna.'):(D.state==='done'?'Počkejte, až zakladatel spustí hru.':'Klikněte na <b>START</b> u bručouna.');
+  modal(`<h2>${created?'Nová hra':'Hra'}</h2><p>${D.host?'Řekněte ostatním kód:':'Kód hry:'}</p><div class="dcode">${D.kod}</div><p>${t}</p><button class="btn" id="dX">Zavřít</button>${created?'':`<button class="btn red" id="dL">${D.host?'Ukončit kód':'Odejít'}</button>`}`);mhead('dX');
   $('dX').onclick=()=>$('modal').classList.remove('on');const l=$('dL');if(l)l.onclick=()=>{$('modal').classList.remove('on');duelLeaveAsk()}}
 // výsledky kola: jen po dopočítání; obnovují se samy, dokud je okno otevřené
 let SHOWN=null,dTimer=0;
@@ -1548,7 +1548,7 @@ function duelOrder(d,R,H,cur){const V={...(d&&d.vysledky||{})};if(R.res&&!V[R.pi
   return{ok:L.filter(v=>!v.vz).sort((a,b)=>a.nev-b.nev||a.tt-b.tt),vz:L.filter(v=>v.vz),
     wait:H?Object.entries(H).filter(([id,h])=>!V[id]&&!h.pryc&&!(h.od>=R.kolo)&&(cur===R.kolo||!(h.t>t0))).map(([id,h])=>dHtml(dispMap(H),id,h.n)):[]}}
 function duelTable(d,R,H,cur,bare){const{ok,vz,wait}=duelOrder(d,R,H,cur),M=dispMap(H);
-  const row=(v,i)=>`<tr class="${v.id===R.pid?'me':''}${v.vz?' vz':''}"><td class="${i===0?'p1':''}">${v.vz?'–':(i+1)+'.'}</td><td>${dHtml(M,v.id,v.n)}${v.id===R.pid&&!R.cizi?' (ty)':''}</td>${v.vz?`<td colspan="5">${v.nd?'nedohrál':`${v.od?'odešel':'vzdal se'} (${v.q} z ${v.pc||R.set.pc} příkladů)`}</td>`:`<td>${v.ok1}</td><td>${v.fix}</td><td>${v.nev}</td><td>${mmss(v.tt)}</td><td>${secs(v.tt/(v.pc||R.set.pc))}</td>`}</tr>`;
+  const row=(v,i)=>`<tr class="${v.id===R.pid?'me':''}${v.vz?' vz':''}"><td class="${i===0?'p1':''}">${v.vz?'–':(i+1)+'.'}</td><td>${dHtml(M,v.id,v.n)}${v.id===R.pid&&!R.cizi?' (vy)':''}</td>${v.vz?`<td colspan="5">${v.nd?'nedohrál':`${v.od?'odešel':'vzdal se'} (${v.q} z ${v.pc||R.set.pc} příkladů)`}</td>`:`<td>${v.ok1}</td><td>${v.fix}</td><td>${v.nev}</td><td>${mmss(v.tt)}</td><td>${secs(v.tt/(v.pc||R.set.pc))}</td>`}</tr>`;
   return(wait.length||bare?'':'<h3 class="fin">🏁 Konečné pořadí</h3>')+`<div class="dwrap"><table class="dres"><tr><th>Pořadí</th><th>Jméno</th><th>Napoprvé</th><th>Opraveno</th><th>NEVÍM</th><th>Celkový čas</th><th>Na příklad</th></tr>${ok.map(row).join('')}${vz.map(v=>row(v,-1)).join('')}</table></div>`+
     `<p class="dwait">${wait.length?'Ještě počítá: '+wait.join(', ')+'. Konečné pořadí se ukáže, až dopočítají.':bare?'':'Všichni dopočítali nebo se vzdali.'}</p>${bare?'':PORADI}`}
 const PORADI='<p class="dm" style="font-size:13px">Pořadí: méně NEVÍM, pak kratší čas. Opravený výsledek se počítá stejně jako správný napoprvé.</p>';
@@ -1561,7 +1561,7 @@ const misto=(p,n)=>p?`${p}. z ${n}`:'vzdal se';
 // who: jméno sledovaného hráče (Kontrola → Sledovat hru); jinak moje souboje
 async function histShow(list,who){if(busy||$('modal').classList.contains('on'))return;clearTimeout(dTimer);SHOWN=null;
   const H=(list||HIST).slice().reverse();
-  modal(`<h2>${who?'Souboje: '+esc(who):'Moje souboje'}</h2><p class="dm">${who?`Souboje hráče ${esc(who)} v této hře, poslední nahoře. Jeho řádek je zeleně.`:'Souboje v této hře, poslední nahoře. Tvůj řádek je zeleně. Až zakladatel hru ukončí (nebo z ní odejdeš), všechno se vynuluje.'}</p>${H.length?'<p class="dwait" id="hsum"></p>'+H.map((h,i)=>`<div class="hkolo">Kód ${h.kod} · ${cno(h.set,h.kolo)}. souboj · <span id="hm${i}">…</span><span class="dm">${esc(duelDesc(h.set))}</span></div><div id="ht${i}"><p class="dwait">Načítám výsledky…</p></div>`).join('')+PORADI:'<p class="dwait">Zatím žádný dohraný souboj.</p>'}<button class="btn" id="dX">Zavřít</button>`);
+  modal(`<h2>${who?'Souboje: '+esc(who):'Moje souboje'}</h2><p class="dm">${who?`Souboje hráče ${esc(who)} v této hře, poslední nahoře. Jeho řádek je zeleně.`:'Souboje v této hře, poslední nahoře. Váš řádek je zeleně. Až zakladatel hru ukončí (nebo z ní odejdete), všechno se vynuluje.'}</p>${H.length?'<p class="dwait" id="hsum"></p>'+H.map((h,i)=>`<div class="hkolo">Kód ${h.kod} · ${cno(h.set,h.kolo)}. souboj · <span id="hm${i}">…</span><span class="dm">${esc(duelDesc(h.set))}</span></div><div id="ht${i}"><p class="dwait">Načítám výsledky…</p></div>`).join('')+PORADI:'<p class="dwait">Zatím žádný dohraný souboj.</p>'}<button class="btn" id="dX">Zavřít</button>`);
   $('box').classList.add('dbox');mhead('dX');
   $('dX').onclick=()=>$('modal').classList.remove('on');
   // pořadí se načte ze serveru (ostatní mohli mezitím dohrát)
@@ -1574,7 +1574,7 @@ async function histShow(list,who){if(busy||$('modal').classList.contains('on'))r
 $('histb').onclick=()=>{if(WATCH)return watchHist();if(!S.started)histShow()};
 // sledovaný hráč: jeho souboje a výsledky se načtou ze serveru (jen k prohlížení)
 async function watchData(){const D=DUEL,w=WATCH;if(!D||!w)return null;let d=null;try{d=await dbq(D.kod)}catch(e){}
-  if(!d||WATCH!==w){msg('Nejde se spojit se serverem. Zkus to znovu.','bad');return null}
+  if(!d||WATCH!==w){msg('Nejde se spojit se serverem. Zkuste to znovu.','bad');return null}
   const h=(d.hraci||{})[w],K=d.kola||{},L=[];
   Object.keys(K).map(Number).sort((a,b)=>a-b).forEach(n=>{const k=K[n],v=k&&k.vysledky&&k.vysledky[w];if(k&&!k.zr&&!k.zrus&&k.seed!=null&&v&&!v.x)L.push({kod:D.kod,pid:w,name:h?h.n:'?',kolo:n,set:setOf(k),res:v,list:Array.isArray(v.L)?v.L.filter(Boolean):v.L&&typeof v.L==='object'?Object.keys(v.L).sort((a,b)=>a-b).map(i=>v.L[i]).filter(Boolean):[],sent:true,cizi:true})});
   return{who:h?h.n:'?',L}}
@@ -1592,7 +1592,7 @@ function lastShow(R0,who){const D=DUEL,R=R0||D.last,set=R.set,L=R.list||[],v=set
   if(rest>0){const G=allQ(set);if(G&&L.every((x,i)=>G[i]&&G[i].a===x.a&&G[i].b===x.b&&G[i].op===x.op))all=all.concat(G.slice(L.length).map(q=>({...q,st:res.nd?'nd':res.od?'od':'vz',t:null})))}
   modal(`<h2>${cno(R.set,R.kolo)}. souboj · ${who?'výsledky: '+esc(who):'moje výsledky'}</h2><p class="dm">Kód ${R.kod} · ${esc(duelDesc(set))}</p>
 <div class="dwrap"><table class="dres lres${v?' lv':''}"><tr><th>#</th><th>Příklad</th><th>Výsledek</th><th>Čas</th></tr>${all.map((x,i)=>`<tr class="${x.st==='fix'?'lfix':''}"><td>${i+1}.</td><td class="lex">${ex(x)}</td><td class="lst ${LST[x.st][1]}">${LST[x.st][0]}</td><td>${x.t==null?'–':secs(x.t)}</td></tr>`).join('')}${rest>0&&all.length<set.pc?`<tr><td></td><td class="lex">zbylé příklady: ${rest}</td><td class="lst vz">${res.nd?'Nedohrál':res.od?'Odešel':'Vzdal'}</td><td>–</td></tr>`:''}</table></div>
-${who&&!L.length?'<p class="dm">Seznam příkladů z tohoto souboje není k dispozici (hráč má starší verzi hry).</p>':''}<p class="dwait">${res.nd?(who?'Nedohrál.':'Nedohrál jsi.'):res.od?(who?'Odešel.':'Odešel jsi.'):res.vz?(who?'Vzdal se.':'Vzdal ses.'):`Celkový čas <b>${mmss(res.tt)}</b> · na příklad <b>${secs(res.tt/(res.pc||set.pc))}</b>`} · OK ${res.ok1} · opraveno ${res.fix} · NEVÍM ${res.nev}</p>
+${who&&!L.length?'<p class="dm">Seznam příkladů z tohoto souboje není k dispozici (hráč má starší verzi hry).</p>':''}<p class="dwait">${res.nd?(who?'Nedohrál.':'Nedohráli jste.'):res.od?(who?'Odešel.':'Odešli jste.'):res.vz?(who?'Vzdal se.':'Vzdali jste se.'):`Celkový čas <b>${mmss(res.tt)}</b> · na příklad <b>${secs(res.tt/(res.pc||set.pc))}</b>`} · OK ${res.ok1} · opraveno ${res.fix} · NEVÍM ${res.nev}</p>
 ${who?'':'<button class="btn" id="lPor">Pořadí</button><button class="btn" id="lInfo">Kód a hráči</button>'}<button class="btn" id="dX">Zavřít</button>`);
   $('box').classList.add('dbox');mhead('dX');
   $('dX').onclick=()=>$('modal').classList.remove('on');if(who)return;
@@ -1611,16 +1611,16 @@ async function ktrlMenu(){const D=DUEL;if(!D)return;let d=null;try{d=await dbq(D
   const zal=d&&d.zal,mine=zal===D.pid;
   modal(`<h2>Kontrola</h2><p class="dm">Kód ${D.kod}</p><label class="kchk"><input type="checkbox" id="kHost"${D.host?' checked':''}${mine||!zal?' disabled':''}><span><b>Kontrola</b><br><span class="dm">Hru řídím já: bručoun, příklady, spouštění a ukončení.</span></span></label><label class="kchk"><input type="checkbox" id="kVys"${ZK?' checked':''}><span><b>Výsledek</b><br><span class="dm">Místo NEVÍM je tlačítko VÝSLEDEK. Nic se nezapisuje a v pořadí nejsem.</span></span></label><div class="kchk"><span><b>Sledovat hru</b><br><select class="gin" id="kWatch"><option value="">${esc(D.name)} (moje hra)</option>${Object.entries((d&&d.hraci)||{}).filter(([id,h])=>id!==D.pid&&!h.pryc).map(([id,h])=>`<option value="${id}"${id===WATCH?' selected':''}>${esc(h.n)}</option>`).join('')}</select></span></div><p class="dwait" id="kMsg"></p><button class="btn" id="kX">Zavřít</button>`);
   if(!zal)$('kMsg').textContent='Tento kód převzít nejde.';
-  $('kWatch').onchange=e=>{watchSet(e.target.value);$('kMsg').textContent=e.target.value?'Místo tvé hry teď vidíš hru vybraného hráče.':'Vidíš zase svoji hru.'};
-  $('kVys').onchange=e=>{ZK=e.target.checked;render();$('kMsg').textContent=ZK?'Výsledek je zapnutý: tvoje hra se nikam nezapíše.':'Výsledek je vypnutý: hraješ zase normálně.'};
+  $('kWatch').onchange=e=>{watchSet(e.target.value);$('kMsg').textContent=e.target.value?'Místo své hry teď vidíte hru vybraného hráče.':'Vidíte zase svoji hru.'};
+  $('kVys').onchange=e=>{ZK=e.target.checked;render();$('kMsg').textContent=ZK?'Výsledek je zapnutý: vaše hra se nikam nezapíše.':'Výsledek je vypnutý: hrajete zase normálně.'};
   $('kX').onclick=()=>$('modal').classList.remove('on');
   $('kHost').onchange=async e=>{const on=e.target.checked;e.target.disabled=true;
     try{await dbq(D.kod+'/host','PUT',on?D.pid:zal);if(DUEL!==D)return;D.host=on;duelSave();duelBar();render();if(!S.started){ask()}
-      $('kMsg').textContent=on?'Hru teď řídíš ty. Zakladatel hraje jako účastník.':'Hru zase řídí ten, kdo kód založil.'}
+      $('kMsg').textContent=on?'Hru teď řídíte vy. Zakladatel hraje jako účastník.':'Hru zase řídí ten, kdo kód založil.'}
     catch(err){e.target.checked=!on;$('kMsg').textContent='Nejde se spojit se serverem.'}
     e.target.disabled=false}}
 $('duelb').onclick=()=>{if(WATCH)return watchLast();if(busy||S.started||$('modal').classList.contains('on'))return;
-  if(DUEL&&DUEL.state==='playing')return msg('Nejdřív dopočítej souboj.','bad');
+  if(DUEL&&DUEL.state==='playing')return msg('Nejdřív dopočítejte souboj.','bad');
   if(DUEL&&DUEL.last&&DUEL.last.kod===DUEL.kod)return lastShow();
   if(DUEL)return duelInfo(false);
   if(S.started)return;
