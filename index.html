@@ -1424,7 +1424,7 @@ function duelShare(kod){const url=location.origin+location.pathname,sub='Pozván
   modal(`<h2>Poslat hru ${kod}<br>e-mailem</h2><p class="dm">Kamarádovi přijde odkaz na Souboj a kód hry.</p>
 <div class="dform"><b>Komu (e-mail kamaráda)</b><input class="gin" id="shTo" type="email" maxlength="80" autocomplete="off" placeholder="Vyberte, nebo napište nový"></div>
 <div id="shL" class="dm"></div>
-<div class="dform"><b>Od koho (váš e-mail v Gmailu)</b><input class="gin" id="shOd" type="email" maxlength="80" autocomplete="off" value="${esc(get('kpd-od'))}"></div>
+<div class="dform"><b>Od koho (Váš e-mail)</b><input class="gin" id="shOd" type="email" maxlength="80" autocomplete="off" value="${esc(get('kpd-od'))}"></div>
 <p class="gmsg" id="shMsg"></p><button class="btn" id="shG">📨 Připravit e-mail</button><button class="btn" id="dX">Zavřít</button>`);mhead('dX');
   const close=()=>$('modal').classList.remove('on'),err=t=>{$('shMsg').textContent=t},saveL=()=>put('kpd-komu-l',JSON.stringify(L));
   // dřívější adresy: klik vybere, ✕ smaže ze seznamu
@@ -1433,7 +1433,7 @@ function duelShare(kod){const url=location.origin+location.pathname,sub='Pozván
     el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{L.splice(+b.dataset.x,1);saveL();drawL()})};
   drawL();$('dX').onclick=close;
   $('shG').onclick=()=>{const t=$('shTo').value.trim(),o=$('shOd').value.trim();
-    if(!okMail(t))return err('Vyberte nebo napište e-mail kamaráda.');if(!okMail(o))return err('Napište správně svůj e-mail v Gmailu.');
+    if(!okMail(t))return err('Vyberte nebo napište e-mail kamaráda.');if(!okMail(o))return err('Napište správně svůj e-mail.');
     put('kpd-od',o);L=[t,...L.filter(x=>x.toLowerCase()!==t.toLowerCase())].slice(0,10);saveL();
     window.open('https://mail.google.com/mail/?view=cm&fs=1&authuser='+encodeURIComponent(o)+'&to='+encodeURIComponent(t)+'&su='+encodeURIComponent(sub)+'&body='+encodeURIComponent(txt),'_blank','noopener');close()};
   $('shTo').focus()}
