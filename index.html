@@ -246,6 +246,7 @@ body.idleq #task{visibility:hidden}
 /* SOUBOJ: lišta se stavem souboje a tabulka výsledků */
 .top .duelb{margin-left:0;border-color:var(--sun);color:light-dark(#9a6b00,var(--sun))}.top .duelb:hover{background:var(--sun);color:#1d2330}
 .duelbar{display:none;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px;padding:6px 12px;border:2px solid var(--sun);border-radius:14px;background:var(--card);font-weight:800;font-size:15px}.duelbar.on{display:grid;grid-template-columns:auto minmax(0,1fr) auto}.duelbar .dkod{white-space:nowrap}.duelbar .dinfo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-width:0}.duelbar .dinfo:empty{display:none}.duelbar .dbtns{grid-column:3;display:flex;gap:6px;justify-self:end}.duelbar .dbtns:empty{display:none}@media(max-width:560px){.duelbar.on{grid-template-columns:auto minmax(0,1fr)}.duelbar .dbtns{grid-column:2}.duelbar .dinfo{grid-column:1/-1;grid-row:2}}
+#dpl .mem{color:var(--green)}
 .hovor{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:-2px 0 8px;padding:4px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:800;font-size:14px}.hovor[hidden]{display:none}.hovor .hvsel{flex:1 1 100%;font-weight:700;margin:2px 0 4px;padding:6px 10px;border:2px dashed var(--line);border-radius:10px}.hovor .hvsel .hvq{display:block;margin-bottom:2px}.hovor .hvsel .dm{font-size:13px}.hovor .hvsel label{display:inline-flex;align-items:center;gap:4px;margin:4px 14px 0 0;cursor:pointer}.hovor .hvt{flex:1 1 200px;min-width:0}.hovor .dm{color:var(--muted);font-weight:700}.hovor .gbtn{margin:0;min-height:34px;padding:2px 12px;font-size:14px}.hovor .gbtn.go{background:var(--green);border-color:var(--green);color:#fff}.hovor .hp{white-space:nowrap}.hovor .hp.ok{color:var(--green)}.hovor .hp.wt{color:var(--muted)}.hovor.on{border-color:var(--green)}
 .duelbar .dk{font:800 22px/1 "Baloo 2",sans-serif;letter-spacing:2px;color:light-dark(#9a6b00,var(--sun))}.duelbar .dm{color:var(--muted);font-weight:700}.duelbar .gbtn{margin:0;min-height:34px;padding:2px 12px;font-size:14px}.duelbar .gbtn:first-of-type{margin-left:auto}
 .dcode{font:800 56px/1 "Baloo 2",sans-serif;letter-spacing:8px;color:light-dark(#9a6b00,var(--sun));margin:6px 0}
@@ -666,7 +667,7 @@ const hostNew=()=>hostMode()==='stop';
 const nextLbl=()=>'Připravit se na start';
 const hostTxt=()=>`Vyber bručouna a příklady a klikni na „${nextLbl()}“.`;
 const startHint=()=>duelOn()?'Stiskněte START a počítejte!':hostWait()?hostTxt():'Klikni na START u bručouna.';
-function ask(){S.started=false;S.heroSad=S.monSad=false;msg(duelOn()?'Stiskněte START a počítejte!':hostWait()?hostTxt():hostMode()==='stop'?'Ostatní ještě počítají. Hru můžeš všem zrušit tlačítkem NOVÁ HRA, nebo vyhodnotit tlačítkem UZAVŘÍT SOUBOJ.':DUEL?'Počkej, až zakladatel spustí '+(DUEL.kolo?'další ':'')+'souboj.':'Založ novou hru, nebo se připoj kódem.')}
+function ask(){S.started=false;S.heroSad=S.monSad=false;msg(duelOn()?'Stiskněte START a počítejte!':hostWait()?hostTxt():hostMode()==='stop'?'Ostatní ještě počítají. Hru můžeš všem zrušit tlačítkem NOVÁ HRA, nebo vyhodnotit tlačítkem UZAVŘÍT SOUBOJ.':DUEL?'Počkej, až zakladatel spustí '+(DUEL.kolo?'další ':'')+'souboj.':(canNew()?'Založ novou hru, nebo se připoj kódem.':'Připoj se kódem hry od kamaráda.'))}
 // bez souboje se nehraje: START otevře založení / připojení, po dohraném souboji ukáže výsledky
 function begin(){if(WATCH)watchSet(null);if(S.started)return;if(!duelOn()){if(!busy&&!$('modal').classList.contains('on')){if(DUEL&&DUEL.host&&DUEL.state==='done'&&!DUEL.closed)duelNext();else if(DUEL)duelShow();else duelForm()}return}if(S.over){S=fresh()}if(duelOn()){duelSettings();DUEL.rng=seeded(DUEL.set.seed);duelState('playing')}S.started=true;newFight();newQ();msg('Koulovačka začíná! Napiš výsledek a koule poletí.');render();save()}
 function close(){$('modal').classList.remove('on');newQ();ask();render();save()}
@@ -1413,7 +1414,8 @@ setInterval(async()=>{const D=DUEL;if(!D||D.closed||document.hidden)return;let d
     if(!S.started&&!busy){ask();msg(h?'Hru zase řídíš ty: vybíráš bručouna a spouštíš souboje.':'Hru teď řídí někdo jiný. Hraješ jako účastník.','ok')}}}
   if(d&&d.t&&!d.konec&&!hostAlive(d)){dbq(D.kod+'/konec','PUT',TS).catch(()=>{});duelClosed();return}
   if(!d||d.konec||!d.t){if(D.host)duelDrop();else duelClosed();return}
-  if(d.hraci&&$('dpl'))$('dpl').textContent=Object.values(d.hraci).filter(x=>!x.pryc).map(x=>x.n).join(', ');
+  // členové (c) zeleně, hosté (připojení jen kódem) normálně
+  if(d.hraci&&$('dpl'))$('dpl').innerHTML=Object.values(d.hraci).filter(x=>!x.pryc).map(x=>x.c?`<span class="mem" title="Člen (přihlášený z Kouzelných počtů)">${esc(x.n)}</span>`:esc(x.n)).join(', ');
   // další kolo: přepne se, až dítě dopočítá (nebo ještě nezačalo); rozehrané kolo se dopočítá
   const k=d.kola&&d.kola[d.kolo];
   if(D.host&&hostMode()!==LHM){render();if(!S.started&&!busy&&LHM==='prep')ask()}
@@ -1436,18 +1438,22 @@ function hostAlive(d){const D=DUEL;if(!D||D.host||!d||typeof d.host!=='string')r
 const dmsg=t=>{const m=$('dmsg');if(m)m.textContent=t};
 const duelName=()=>{const n=($('dName').value||'').trim().replace(/\s+/g,' ');if(!n){dmsg('Napiš své jméno.');$('dName').focus();return null}return n.slice(0,20)};
 let dBusy=false,LASTNAME='';
-function duelForm(){const nm=LASTNAME;
-  modal(`<h2>Souboj</h2>
+// novou hru smí založit jen přihlášené dítě, které přišlo z Kouzelných počtů (tlačítko Souboj); kdo Souboj otevře přímo, se může jen připojit kódem
+function canNew(){try{return sessionStorage.getItem('kpd-host')==='1'}catch(e){return false}}
+// jména dětí založených v Kouzelných počtech na tomto zařízení (stejný původ stránek, klíč kn-dev)
+function memberNames(){try{return(JSON.parse(localStorage.getItem('kn-dev')||'null')?.kids||[]).map(k=>String(k.name).toLowerCase())}catch(e){return[]}}
+function duelForm(){const nm=LASTNAME,host=canNew();
+  modal(`<h2>${host?'Souboj':'Připojit se k souboji'}</h2>${host?'':'<p>Zadej své jméno a kód hry, který ti dal kamarád, jenž souboj založil.</p>'}
 <div class="dform"><b>Jak se jmenuješ?</b><input class="gin" id="dName" maxlength="20" autocomplete="off" value="${esc(nm)}"></div>
-<div class="dform drow"><button class="btn" id="dNew">Nová hra</button><button class="btn" id="dJoin">Připojit se ke hře</button></div>
-<div class="dform" id="dJoinBox" hidden><b>Kód hry</b><input class="gin dcodein" id="dCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="_ _ _ _"></div>
+${host?'<div class="dform drow"><button class="btn" id="dNew">Nová hra</button><button class="btn" id="dJoin">Připojit se ke hře</button></div>':''}
+<div class="dform" id="dJoinBox"${host?' hidden':''}><b>Kód hry</b><input class="gin dcodein" id="dCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="_ _ _ _"></div>
 <p class="gmsg" id="dmsg"></p><button class="btn" id="dHelp">Jak hrát?</button>${HIST.length?'<button class="btn" id="dH">Moje souboje</button>':''}<button class="btn" id="dFX">Zavřít</button>`);
   $('box').classList.add('dbox');mhead('dFX');$('dFX').onclick=()=>$('modal').classList.remove('on');
   // po 4. číslici se hráč připojí sám
   $('dCode').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);dmsg('');if(e.target.value.length===4)duelJoin()};
   $('dName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}};
-  $('dJoin').onclick=()=>{if(!duelName())return;$('dJoinBox').hidden=false;$('dCode').focus()};
-  $('dNew').onclick=duelCreate;$('dHelp').onclick=()=>$('helpb').click();const h=$('dH');if(h)h.onclick=()=>{$('modal').classList.remove('on');histShow()};
+  if(host){$('dJoin').onclick=()=>{if(!duelName())return;$('dJoinBox').hidden=false;$('dCode').focus()};
+    $('dNew').onclick=duelCreate}$('dHelp').onclick=()=>$('helpb').click();const h=$('dH');if(h)h.onclick=()=>{$('modal').classList.remove('on');histShow()};
   $('dName').focus()}
 async function duelCreate(){if(dBusy)return;const n=duelName();if(!n)return;dBusy=true;dmsg('');
   try{let kod=null;
@@ -1467,6 +1473,8 @@ async function duelJoin(){if(dBusy)return;const n=duelName();if(!n)return;const 
     if(!d||!d.t||(d.kolo&&(!k||typeof k.seed!=='number'&&!k.zr)))dmsg('Takový kód neexistuje. Zkontroluj číslice.');
     else if(d.konec||!(d.t>Date.now()-DAY))dmsg('Kód už neplatí: zakladatel hru ukončil.');
     else if(k&&!MONS[k.m]||k&&![3,5,10,15].includes(k.pc))dmsg('Souboj má neplatné nastavení.');
+    // host (připojený jen kódem) se nesmí jmenovat jako člen: ani jako člen v této hře (i když odešel), ani jako dítě založené v Kouzelných počtech na tomto zařízení
+    else if(!canNew()&&(Object.values(d.hraci||{}).some(h=>h.c&&String(h.n).toLowerCase()===n.toLowerCase())||memberNames().includes(n.toLowerCase())))dmsg('Toto jméno patří přihlášenému hráči. Napiš jiné.');
     else if(Object.values(d.hraci||{}).some(h=>!h.pryc&&String(h.n).toLowerCase()===n.toLowerCase()))dmsg('Toto jméno už ve hře je. Napiš jiné.');
     // kdo odešel a vrací se pod stejným jménem, rozehraný souboj už nehraje; začne až dalším
     else if(Object.values(d.hraci||{}).some(h=>h.pryc&&String(h.n).toLowerCase()===n.toLowerCase()))await duelJoined(c,d.kolo||0,null,n,false,null,d.kolo||0);
@@ -1476,7 +1484,8 @@ async function duelJoin(){if(dBusy)return;const n=duelName();if(!n)return;const 
 const newPid=()=>'p'+Date.now().toString(36)+Math.floor(Math.random()*1e8).toString(36);
 async function duelJoined(kod,kolo,set,n,host,pid,od){
   pid=pid||newPid();
-  await dbq(kod+'/hraci/'+pid,'PUT',od?{n,t:TS,od}:{n,t:TS});
+  // c:1 = člen (přihlášené dítě z Kouzelných počtů); jeho jméno se ostatním ukáže zeleně
+  await dbq(kod+'/hraci/'+pid,'PUT',Object.assign(od?{n,t:TS,od}:{n,t:TS},canNew()?{c:1}:{}));
   LASTNAME=n;
   DUEL={kod,pid,name:n,host,kolo,set,state:set?'wait':'done',at:Date.now()};duelSave();
   $('modal').classList.remove('on');
@@ -1583,13 +1592,13 @@ function duelInit(){try{DUEL=JSON.parse(localStorage.getItem('kpd-duel')||'null'
   // zavřením stránky hráč odešel (pryc); po obnovení se vrátí jako nový hráč se stejným jménem,
   // rozehraný nebo dohraný souboj už nehraje (od), jen ten, na jehož START teprve čekal
   if(DUEL&&!DUEL.host){const D=DUEL,old=D.pid,np=newPid();D.pid=np;duelSave();
-    dbq(D.kod+'/hraci/'+np,'PUT',D.state==='wait'?{n:D.name,t:TS}:{n:D.name,t:TS,od:D.kolo}).catch(()=>{});bye(D.kod+'/hraci/'+old+'/pryc')}
+    dbq(D.kod+'/hraci/'+np,'PUT',Object.assign(D.state==='wait'?{n:D.name,t:TS}:{n:D.name,t:TS,od:D.kolo},canNew()?{c:1}:{})).catch(()=>{});bye(D.kod+'/hraci/'+old+'/pryc')}
   if(DUEL){if(DUEL.set)duelSettings();else S=fresh();newQ();ask();render();save()}
   duelBar()}
 // bez hry se nejdřív přihlašuje: založit novou hru, nebo se připojit kódem. Okno se zavřít nedá a vrátí se po každém odchodu ze hry
 // přechod z Kouzelných počtů (?novy=1): jméno přihlášeného dítěte se předvyplní ze sdíleného úložiště (stejný původ), hráč si vybere Nová hra, nebo Připojit se ke hře
 let AUTO=false;
-try{if(/[?&]novy=1\b/.test(location.search)){const a=localStorage.getItem('kn-souboj-jmeno');localStorage.removeItem('kn-souboj-jmeno');if(a&&a.trim()){LASTNAME=a.trim().slice(0,20);AUTO=true}history.replaceState(null,'',location.pathname)}}catch(e){}
+try{if(/[?&]novy=1\b/.test(location.search)){const a=localStorage.getItem('kn-souboj-jmeno');localStorage.removeItem('kn-souboj-jmeno');if(a&&a.trim()){LASTNAME=a.trim().slice(0,20);AUTO=true;sessionStorage.setItem('kpd-host','1')}history.replaceState(null,'',location.pathname)}}catch(e){}
 let loginT;function needLogin(){clearTimeout(loginT);loginT=setTimeout(()=>{if(!DUEL&&!busy&&!$('modal').classList.contains('on')&&!$('gate').classList.contains('on')){AUTO=false;duelForm()}},50)}
 new MutationObserver(needLogin).observe($('modal'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(needLogin).observe($('gate'),{attributes:true,attributeFilter:['class']});
