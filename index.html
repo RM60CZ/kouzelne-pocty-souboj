@@ -1430,7 +1430,8 @@ function duelShare(kod){const url=location.origin+location.pathname,sub='Pozván
   (get('kpd-komu')?$('shG'):$('shTo')).focus()}
 // odchod ze hry (back: rovnou zpět do Kouzelných počtů); zakladatel tím hru ukončí všem
 const POCTY='../kouzelne-pocty-v-1-00/';
-const goPocty=()=>{location.href=POCTY};
+// replace: přechod nepřidá stránku do historie karty, takže Zavřít může kartu opravdu zavřít (prohlížeč to dovolí jen kartě s jedinou stránkou)
+const goPocty=()=>{location.replace(POCTY)};
 function duelLeaveAsk(back){if(!DUEL)return back?goPocty():undefined;const D=DUEL,go=()=>{duelLeave();if(back)goPocty()};
   if(!D.host)modal(`<h2>${back?'Zpět do Kouzelných počtů?':'Odejít ze hry?'}</h2><p>Opravdu chcete odejít ze hry ${D.kod}?</p><p class="dm">Vaše výsledky ze souboje se vynulují. Vrátit se můžete jen znovu přes jméno a kód hry; rozehraný souboj už nedohrajete.</p><button class="btn" id="qN">Zůstat ve hře</button><button class="btn red" id="qY">${back?'Ano, zpět do Počtů':'Ano, odejít'}</button>`);
   else modal(`<h2>Ukončit hru pro všechny?</h2><p>Jste zakladatel. ${back?'Návratem do Kouzelných počtů':'Odchodem'} hra ${D.kod} skončí <b>všem hráčům</b> a výsledky všech soubojů se vynulují. Kód přestane platit.</p><button class="btn" id="qN">Zůstat ve hře</button><button class="btn red" id="qY">${back?'Ukončit a zpět do Počtů':'Ukončit hru'}</button>`);
@@ -1480,6 +1481,11 @@ const dHtml=(M,id,n)=>{const m=M&&M[id],t=esc(m?m.n:n);return m&&m.c?`<span clas
 function canNew(){try{return sessionStorage.getItem('kpd-host')==='1'}catch(e){return false}}
 // jména dětí založených v Kouzelných počtech na tomto zařízení (stejný původ stránek, klíč kn-dev)
 function memberNames(){try{return(JSON.parse(localStorage.getItem('kn-dev')||'null')?.kids||[]).map(k=>String(k.name).toLowerCase())}catch(e){return[]}}
+// Zavřít bez hry ukončí celou aplikaci: zkusí zavřít kartu (prohlížeč to dovolí jen u karty otevřené skriptem), jinak oznámí konec
+let QUIT=false;
+function duelQuit(){QUIT=true;try{window.close()}catch(e){}
+  setTimeout(()=>{if(!QUIT)return;modal(`<h2>Kouzelné počty jsou ukončené</h2><p>Teď můžete zavřít kartu (okno) prohlížeče.</p><button class="btn" id="qAg">Hrát znovu</button>`);
+    $('qAg').onclick=()=>{QUIT=false;$('modal').classList.remove('on')}},300)}
 function duelForm(){const nm=LASTNAME,host=canNew();
   modal(`<h2>${host?'Souboj':'Připojit se k souboji'}</h2>${host?'':'<p>Zadejte své jméno a kód hry, který vám dal ten, kdo souboj založil.</p>'}
 <div class="dform"><b>Vaše jméno</b><input class="gin" id="dName" maxlength="20" autocomplete="off" value="${esc(nm)}"></div>
@@ -1487,7 +1493,7 @@ ${host?'<div class="dform drow"><button class="btn" id="dNew">Nová hra</button>
 <div class="dform" id="dJoinBox"${host?' hidden':''}><b>Kód hry</b><input class="gin dcodein" id="dCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="_ _ _ _"></div>
 <p class="gmsg" id="dmsg"></p><button class="btn" id="dHelp">Jak hrát?</button>${HIST.length?'<button class="btn" id="dH">Moje souboje</button>':''}${host?'<button class="btn" id="dBackF">↩ Zpět do Kouzelných počtů</button>':''}<button class="btn" id="dFX">Zavřít</button>`);
   if($('dBackF'))$('dBackF').onclick=goPocty;
-  $('box').classList.add('dbox');mhead('dFX');$('dFX').onclick=()=>$('modal').classList.remove('on');
+  $('box').classList.add('dbox');mhead('dFX');$('dFX').onclick=duelQuit;
   // po 4. číslici se hráč připojí sám
   $('dCode').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);dmsg('');if(e.target.value.length===4)duelJoin()};
   $('dName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}};
@@ -1654,7 +1660,7 @@ function duelInit(){let st=null;try{st=JSON.parse(sessionStorage.getItem('kpd-du
 // přechod z Kouzelných počtů (?novy=1): jméno přihlášeného dítěte se předvyplní ze sdíleného úložiště (stejný původ), hráč si vybere Nová hra, nebo Připojit se ke hře
 let AUTO=false;
 try{if(/[?&]novy=1\b/.test(location.search)){const a=localStorage.getItem('kn-souboj-jmeno');localStorage.removeItem('kn-souboj-jmeno');if(a&&a.trim()){LASTNAME=a.trim().slice(0,20);AUTO=true;sessionStorage.setItem('kpd-host','1')}history.replaceState(null,'',location.pathname)}}catch(e){}
-let loginT;function needLogin(){clearTimeout(loginT);loginT=setTimeout(()=>{if(!DUEL&&!busy&&!$('modal').classList.contains('on')&&!$('gate').classList.contains('on')){AUTO=false;duelForm()}},50)}
+let loginT;function needLogin(){clearTimeout(loginT);loginT=setTimeout(()=>{if(!QUIT&&!DUEL&&!busy&&!$('modal').classList.contains('on')&&!$('gate').classList.contains('on')){AUTO=false;duelForm()}},50)}
 new MutationObserver(needLogin).observe($('modal'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(needLogin).observe($('gate'),{attributes:true,attributeFilter:['class']});
 flowers();gateInit();duelInit();needLogin();
