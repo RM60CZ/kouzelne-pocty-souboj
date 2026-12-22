@@ -1407,10 +1407,25 @@ function duelBar(){chatRender();hvRender();if(!DUEL||DUEL.state!=='done'||!DUEL.
   on('dShow',()=>duelShow());on('dLeave',duelLeaveAsk);on('dShare',()=>duelShare(D.kod))}
 // pozvánka: odkaz na Souboj + kód hry; v telefonu/počítači se otevře nabídka sdílení (mail, zprávy…), jinak poštovní program
 // v odkazu ani zprávě není jméno dítěte
+// okno: e-mail kamaráda (neukládá se) → Gmail (v prohlížeči; volitelně z vybraného účtu, ten se pamatuje jen v tomto prohlížeči)
+// nebo jiný e-mail (výchozí poštovní program), případně nabídka sdílení zařízení (WhatsApp, zprávy…)
 function duelShare(kod){const url=location.origin+location.pathname,sub='Pozvánka na Kouzelné počty – souboj',
   txt=`Pojď si se mnou zahrát Kouzelné počty – souboj!\nOtevři odkaz, napiš své jméno a kód hry: ${kod}\n${url}`;
-  const mail=()=>{location.href='mailto:?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(txt)};
-  if(navigator.share)navigator.share({title:sub,text:txt}).catch(e=>{if(e&&e.name!=='AbortError')mail()});else mail()}
+  let od='';try{od=localStorage.getItem('kpd-od')||''}catch(e){}
+  const okMail=s=>/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(s);
+  modal(`<h2>Sdílet hru ${kod}</h2><p class="dm">Pošli kamarádovi odkaz na Souboj a kód hry.</p>
+<input class="gin" id="shTo" type="email" maxlength="80" autocomplete="off" placeholder="E-mail kamaráda">
+<button class="btn" id="shG">Poslat přes Gmail</button><button class="btn" id="shM">Poslat jiným e-mailem</button>${navigator.share?'<button class="btn" id="shS">Sdílet jinak (WhatsApp, zprávy…)</button>':''}
+<details class="dm" style="margin:8px 0"><summary>Gmail posílá z jiného účtu?</summary><p>Napiš, ze kterého e-mailu se má posílat. Pamatuje se jen v tomto prohlížeči.</p><input class="gin" id="shOd" type="email" maxlength="80" autocomplete="off" placeholder="Můj e-mail v Gmailu" value="${esc(od)}"></details>
+<p class="gmsg" id="shMsg"></p><button class="btn" id="dX">Zavřít</button>`);mhead('dX');
+  const close=()=>$('modal').classList.remove('on'),err=t=>{$('shMsg').textContent=t},to=()=>$('shTo').value.trim();
+  $('dX').onclick=close;
+  $('shG').onclick=()=>{const t=to(),o=$('shOd').value.trim();if(t&&!okMail(t))return err('E-mail kamaráda není správně.');if(o&&!okMail(o))return err('Můj e-mail není správně.');
+    try{o?localStorage.setItem('kpd-od',o):localStorage.removeItem('kpd-od')}catch(e){}
+    window.open('https://mail.google.com/mail/?view=cm&fs=1'+(o?'&authuser='+encodeURIComponent(o):'')+'&to='+encodeURIComponent(t)+'&su='+encodeURIComponent(sub)+'&body='+encodeURIComponent(txt),'_blank','noopener');close()};
+  $('shM').onclick=()=>{const t=to();if(t&&!okMail(t))return err('E-mail kamaráda není správně.');location.href='mailto:'+encodeURIComponent(t).replace('%40','@')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(txt);close()};
+  if($('shS'))$('shS').onclick=()=>{navigator.share({title:sub,text:txt}).catch(()=>{});close()};
+  $('shTo').focus()}
 function duelLeaveAsk(){if(!DUEL)return;if(!DUEL.host){
   modal(`<h2>Odejít ze hry?</h2><p>Opravdu chceš odejít z kódu ${DUEL.kod}?</p><p class="dm">Pod stejným jménem se můžeš vrátit, ale rozehraný souboj už nedohraješ. Hrát budeš až od dalšího souboje.</p><button class="btn" id="qN">Zůstat</button><button class="btn red" id="qY">Odejít</button>`);
   $('qN').onclick=()=>$('modal').classList.remove('on');$('qY').onclick=()=>duelLeave();return}
