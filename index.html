@@ -663,8 +663,9 @@ var LHM=null;function hostMode(){const D=DUEL;if(!D||!D.host||D.closed||WATCH)re
 const hostWait=()=>hostMode()==='prep';
 // NOVÁ HRA (nahoře) a UZAVŘÍT SOUBOJ (dole uprostřed) vidí jen zakladatel, a to až když sám stiskl START
 const hostEnd=()=>hostMode()==='stop'&&DUEL.state!=='wait';
-// NOVÁ HRA vidí zakladatel už po „Připravit se na start“ (kolo je připravené, i když ještě nikdo nestiskl START)
-const hostNew=()=>hostMode()==='stop';
+// NOVÁ HRA vidí zakladatel pořád (jako v Kouzelných počtech): zruší poslední hru (rozehranou i dohranou) a čeká se na „Připravit se na start“
+const hostNew=()=>hostMode()!==null;
+const hostHasGame=()=>{const D=DUEL;return!!D&&!!D.kolo&&D.zrus!==D.kolo};
 const nextLbl=()=>'Připravit se na start';
 const hostTxt=()=>`Vyberte bručouna a příklady a klikněte na „${nextLbl()}“.`;
 const startHint=()=>duelOn()?'Stiskněte START a počítejte!':hostWait()?hostTxt():'Klikněte na START u bručouna.';
@@ -725,7 +726,7 @@ $('pc').onchange=()=>{if(busy||duelLock()){render();return}const v=pcOf({pc:+$('
 $('lay').onchange=()=>{if(busy||duelLock()||isDiv()){$('lay').value=layNow();return}const v=$('lay').value;quitAsk(()=>{S.lay=v;changed()},render)};
 // ukončená sada: nový příklad nesmí naskočit hned, ukáže se začátek a čeká se na START
 // NOVÁ HRA: jen zakladatel během kola; zruší hru všem (nic se nezapíše, výsledek se nikomu neukáže)
-$('endb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;if(hostNew())cancelAsk()};
+$('endb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;if(!hostNew())return;if(hostHasGame())cancelAsk();else msg('Nová hra je připravená. '+hostTxt(),'ok')};
 // výchozí je tmavý vzhled; světlý jen po ručním přepnutí
 const curTheme=()=>document.documentElement.dataset.theme==='light'?'light':'dark';
 const showTheme=()=>document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===curTheme()));
@@ -861,8 +862,8 @@ $('helpb').onclick=()=>{if(busy||$('modal').classList.contains('on')&&!$('dName'
 <li>Tlačítko <b>NEVÍM</b> ukáže výsledek, ale šašek přijde o život. Životů má tolik, kolik je příkladů; odpočítávají se až do 0. Když přijde o všechny, vzdá se.</li>
 <li>Když minutu a půl nic nezmáčknete, hra se zeptá: <b>Pokračovat</b> (hrajete dál), <b>Nevím</b> (počítá se jako NEVÍM, výsledek se neukáže a přijde další příklad), nebo <b>Vzdávám celou hru</b> (ve výsledcích budete mít „vzdal se“).</li>
 <li>Zakladatel vybere bručouna a příklady a klikne na <b>PŘIPRAVIT SE NA START</b>. Teprve potom se všem ukáže <b>START</b> a každý ho stiskne sám, i zakladatel.</li>
-<li>Když zakladatel stiskne svůj <b>START</b>, objeví se mu nahoře <b>NOVÁ HRA</b> a dole uprostřed obrázku <b>UZAVŘÍT SOUBOJ</b>. Ostatní hráči tato tlačítka nemají.</li>
-<li><b>NOVÁ HRA</b>: hra se všem ukončí, nic se nezapíše a výsledek se nikomu neukáže. Pak zakladatel nastaví znovu a klikne na PŘIPRAVIT SE NA START.</li>
+<li>Zakladatel (nebo kdo řízení převzal) má nahoře pořád <b>NOVÁ HRA</b>. Když stiskne svůj <b>START</b>, objeví se mu dole uprostřed obrázku i <b>UZAVŘÍT SOUBOJ</b>. Ostatní hráči tato tlačítka nemají.</li>
+<li><b>NOVÁ HRA</b>: poslední hra se všem zruší, ať je rozehraná, nebo už dohraná. Nic se nezapíše a výsledky zmizí z VÝSLEDKŮ i z Mých soubojů. Pak zakladatel nastaví znovu a klikne na PŘIPRAVIT SE NA START; teprve potom se všem ukáže START.</li>
 <li><b>UZAVŘÍT SOUBOJ</b>: výsledky zůstanou a kdo ještě nedohrál nebo nezačal, má „nedohrál“.</li>
 <li>Během počítání se <b>nesmí přepnout jinam</b> (jiná karta, okno nebo aplikace). Kdo přepne, tomu hra skončí a ve výsledcích má „odešel“.</li>
 <li>Tlačítko <b>VZDÁVÁM HRU</b> vedle NEVÍM ukončí po potvrzení celou vaši hru; ve výsledcích bude, že jste se vzdali.</li>
@@ -1344,8 +1345,8 @@ function chatBusy(){return!chatMode()}
 // ===== ZRUŠENÍ SOUBOJE: zakladatel přes NOVÁ HRA zruší rozehrané kolo všem; nic se nezapíše a výsledek se nikomu neukáže =====
 const hostCanCancel=()=>{const D=DUEL;if(!D||!D.host||D.closed||!D.kolo||D.zrus===D.kolo)return false;
   if(D.state==='wait'||D.state==='playing')return true;chInit();return roundOpen(CH.kod===D.kod?CH.d:null)};
-function cancelAsk(){const D=DUEL;
-  modal(`<h2>Nová hra?</h2><p>Tato hra se všem ukončí. Nic se nezapíše a nikomu se neukáže výsledek.</p><p class="dm">Potom můžete změnit bručouna nebo příklady a kliknout na „Připravit se na start“.</p><button class="btn" id="zN">Hrát dál</button><button class="btn red" id="zY">Ukončit hru</button>`);
+function cancelAsk(){const D=DUEL,run=hostCanCancel();
+  modal(`<h2>Nová hra?</h2><p>${run?'Tato hra se všem ukončí. Nic se nezapíše a nikomu se neukáže výsledek.':'Výsledky poslední hry se všem vynulují: zmizí z VÝSLEDKŮ i z Mých soubojů.'}</p><p class="dm">Potom můžete změnit bručouna nebo příklady a kliknout na „Připravit se na start“.</p><button class="btn" id="zN">Hrát dál</button><button class="btn red" id="zY">Ukončit hru</button>`);
   $('zN').onclick=()=>$('modal').classList.remove('on');
   $('zY').onclick=async()=>{const n=D.kolo;$('zY').disabled=true;
     try{await dbq(D.kod+'/kola/'+(n+1),'PUT',{zr:n,t:TS});await dbq(D.kod+'/kolo','PUT',n+1)}catch(e){$('modal').classList.remove('on');$('zY').disabled=false;msg('Nejde se spojit se serverem. Zkuste to znovu.','bad');return}
