@@ -1132,7 +1132,8 @@ async function dbq(path,method,body){const t0=Date.now(),r=await fetch(DB+'/soub
 const duelOn=()=>!!DUEL&&!DUEL.closed&&DUEL.state!=='done';
 // nastavení a bručouna smí měnit jen zakladatel, a to mezi koly
 const duelLocked=()=>!!DUEL&&!DUEL.closed&&!(DUEL.host&&DUEL.state==='done');
-const duelSave=()=>{try{if(DUEL){const{rng,...d}=DUEL;localStorage.setItem('kpd-duel',JSON.stringify(d))}else localStorage.removeItem('kpd-duel')}catch(e){}};
+// rozehraná hra: člen (z Kouzelných počtů) ji má v zařízení uloženou trvale; host (jen s kódem) jen do zavření karty, pak musí kód zadat znovu
+const duelSave=()=>{try{localStorage.removeItem('kpd-duel');sessionStorage.removeItem('kpd-duel');if(DUEL){const{rng,...d}=DUEL;d.m=canNew()?1:0;(d.m?localStorage:sessionStorage).setItem('kpd-duel',JSON.stringify(d))}}catch(e){}};
 function duelState(st){DUEL.state=st;duelSave();duelBar();hvCheck()}
 const duelDesc=d=>`${MONS[d.m].n} (${MONS[d.m].t}), ${prk(d.pc)}, číslic ${d.d1} a ${d.d2}${MONS[d.m].o.includes('/')?(d.dm?`, ${d.dm} desetinn${d.dm===1?'é místo':'á místa'}`:', beze zbytku'):d.lay==='v'?', pod sebou':', vedle sebe'}`;
 const setOf=k=>({m:k.m,d1:k.d1,d2:Math.min(k.d2,k.d1),lay:k.lay==='v'?'v':'h',pc:k.pc,dm:[1,2,3,4].includes(k.dm)?k.dm:0,seed:k.seed,c:k.c>0?k.c:0});
@@ -1447,8 +1448,8 @@ const dmsg=t=>{const m=$('dmsg');if(m)m.textContent=t};
 const duelName=()=>{const n=($('dName').value||'').trim().replace(/\s+/g,' ');if(!n){dmsg('Napiš své jméno.');$('dName').focus();return null}return n.slice(0,20)};
 let dBusy=false,LASTNAME='';
 // novou hru smí založit jen přihlášené dítě, které přišlo z Kouzelných počtů (tlačítko Souboj); kdo Souboj otevře přímo, se může jen připojit kódem
-// zobrazená jména: stejná jména se očíslují podle pořadí připojení (Michal, Michal 2, Michal 3); skutečné jméno zůstává beze změny
-function dispMap(H){const E=Object.entries(H||{}).filter(([,h])=>h&&typeof h.n==='string').sort((a,b)=>(a[1].t||0)-(b[1].t||0)),cnt={},M={};
+// zobrazená jména: stejná jména hráčů, kteří jsou ve hře, se očíslují podle pořadí připojení (Michal, Michal 2, Michal 3); skutečné jméno zůstává beze změny
+function dispMap(H){const E=Object.entries(H||{}).filter(([,h])=>h&&typeof h.n==='string'&&!h.pryc).sort((a,b)=>(a[1].t||0)-(b[1].t||0)),cnt={},M={};
   E.forEach(([id,h])=>{const k=h.n.toLowerCase();cnt[k]=(cnt[k]||0)+1;M[id]={n:cnt[k]>1?h.n+' '+cnt[k]:h.n,c:!!h.c}});return M}
 const dName=(M,id,n)=>M&&M[id]?M[id].n:n;
 // členové (z Kouzelných počtů) zeleně, hosté normálně
@@ -1599,7 +1600,8 @@ $('duelb').onclick=()=>{if(busy||S.started||$('modal').classList.contains('on'))
   if(S.started)return;
   duelForm()};
 // po znovunačtení stránky: zakladatel zavřením stránky souboj ukončil; ostatním se rozehrané kolo počítá jako vzdané
-function duelInit(){try{DUEL=JSON.parse(localStorage.getItem('kpd-duel')||'null')}catch(e){DUEL=null}
+function duelInit(){try{DUEL=JSON.parse(sessionStorage.getItem('kpd-duel')||'null');
+    if(!DUEL){DUEL=JSON.parse(localStorage.getItem('kpd-duel')||'null');if(DUEL&&DUEL.m===1)sessionStorage.setItem('kpd-host','1');else DUEL=null}}catch(e){DUEL=null}
   if(DUEL&&(!DUEL.kod||!DUEL.host&&(!DUEL.kolo||!DUEL.set)||DUEL.set&&!MONS[DUEL.set.m]||DUEL.closed||!(DUEL.at>Date.now()-DAY)))DUEL=null;
   if(DUEL&&DUEL.state==='playing'){const R={kod:DUEL.kod,pid:DUEL.pid,name:DUEL.name,kolo:DUEL.kolo,set:DUEL.set,res:{n:DUEL.name,ok1:0,fix:0,nev:0,q:0,pc:DUEL.set.pc,tt:0,vz:true,od:1,t:TS},sent:false};DUEL.last=R;DUEL.state='done'}
   duelSave();
