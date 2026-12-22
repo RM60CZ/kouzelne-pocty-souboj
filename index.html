@@ -247,6 +247,7 @@ body.idleq #task{visibility:hidden}
 .top .duelb{margin-left:0;border-color:var(--sun);color:light-dark(#9a6b00,var(--sun))}.top .duelb:hover{background:var(--sun);color:#1d2330}
 .duelbar{display:none;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px;padding:6px 12px;border:2px solid var(--sun);border-radius:14px;background:var(--card);font-weight:800;font-size:15px}.duelbar.on{display:grid;grid-template-columns:auto minmax(0,1fr) auto}.duelbar .dkod{white-space:nowrap}.duelbar .dinfo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-width:0}.duelbar .dinfo:empty{display:none}.duelbar .dbtns{grid-column:3;display:flex;gap:6px;justify-self:end}.duelbar .dbtns:empty{display:none}@media(max-width:560px){.duelbar.on{grid-template-columns:auto minmax(0,1fr)}.duelbar .dbtns{grid-column:2}.duelbar .dinfo{grid-column:1/-1;grid-row:2}}
 .mem{color:var(--green)}
+#shL{margin:-4px 0 10px;line-height:2}.shc{display:inline-flex;gap:2px;margin:2px 4px 2px 0}.shc .gbtn{margin:0;min-height:30px;padding:2px 10px;font-size:14px}
 .hovor{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:-2px 0 8px;padding:4px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-weight:800;font-size:14px}.hovor[hidden]{display:none}.hovor .hvsel{flex:1 1 100%;font-weight:700;margin:2px 0 4px;padding:6px 10px;border:2px dashed var(--line);border-radius:10px}.hovor .hvsel .hvq{display:block;margin-bottom:2px}.hovor .hvsel .dm{font-size:13px}.hovor .hvsel label{display:inline-flex;align-items:center;gap:4px;margin:4px 14px 0 0;cursor:pointer}.hovor .hvt{flex:1 1 200px;min-width:0}.hovor .dm{color:var(--muted);font-weight:700}.hovor .gbtn{margin:0;min-height:34px;padding:2px 12px;font-size:14px}.hovor .gbtn.go{background:var(--green);border-color:var(--green);color:#fff}.hovor .hp{white-space:nowrap}.hovor .hp.ok{color:var(--green)}.hovor .hp.wt{color:var(--muted)}.hovor.on{border-color:var(--green)}
 .duelbar .dk{font:800 22px/1 "Baloo 2",sans-serif;letter-spacing:2px;color:light-dark(#9a6b00,var(--sun))}.duelbar .dm{color:var(--muted);font-weight:700}.duelbar .gbtn{margin:0;min-height:34px;padding:2px 12px;font-size:14px}.duelbar .gbtn:first-of-type{margin-left:auto}
 .dcode{font:800 56px/1 "Baloo 2",sans-serif;letter-spacing:8px;color:light-dark(#9a6b00,var(--sun));margin:6px 0}
@@ -1411,23 +1412,30 @@ function duelBar(){chatRender();hvRender();if(!DUEL||DUEL.state!=='done'||!DUEL.
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{if(!busy&&!(S&&S.started)&&!$('modal').classList.contains('on'))f()}};
   on('dShow',()=>duelShow());on('dLeave',()=>duelLeaveAsk());on('dBack',()=>duelLeaveAsk(true));on('dShare',()=>duelShare(D.kod))}
 // pozvánka e-mailem: odkaz na Souboj + kód hry (bez jména dítěte); otevře se Gmail v prohlížeči z uvedeného účtu
-// oba e-maily se pamatují jen v tomto prohlížeči: poprvé se vyplní, příště se nabídnou; co se změní, to se zapamatuje
+// můj e-mail se pamatuje a předvyplní; e-maily, kam se už posílalo, se nabízejí k výběru (pole Komu je vždy prázdné)
+// vše jen v tomto prohlížeči
 function duelShare(kod){const url=location.origin+location.pathname,sub='Pozvánka na Kouzelné počty – souboj',
   txt=`Pojďte si se mnou zahrát Kouzelné počty – souboj!\nOtevřete odkaz, napište své jméno a kód hry: ${kod}\n${url}`;
   const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   const okMail=s=>/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(s);
+  let L=[];try{L=JSON.parse(get('kpd-komu-l')||'[]').filter(x=>typeof x==='string'&&okMail(x))}catch(e){}
+  const old=get('kpd-komu');if(old&&okMail(old)&&!L.includes(old))L.unshift(old);try{localStorage.removeItem('kpd-komu')}catch(e){}
   modal(`<h2>Poslat hru ${kod} e-mailem</h2><p class="dm">Kamarádovi přijde odkaz na Souboj a kód hry.</p>
-<div class="dform"><b>Komu (e-mail kamaráda)</b><input class="gin" id="shTo" type="email" maxlength="80" autocomplete="off" value="${esc(get('kpd-komu'))}"></div>
+<div class="dform"><b>Komu (e-mail kamaráda)</b><input class="gin" id="shTo" type="email" maxlength="80" autocomplete="off" placeholder="Vyberte, nebo napište nový"></div>
+<div id="shL" class="dm"></div>
 <div class="dform"><b>Od koho (váš e-mail v Gmailu)</b><input class="gin" id="shOd" type="email" maxlength="80" autocomplete="off" value="${esc(get('kpd-od'))}"></div>
-<p class="dm">Oba e-maily si hra zapamatuje jen v tomto prohlížeči a příště je nabídne.</p>
 <p class="gmsg" id="shMsg"></p><button class="btn" id="shG">📨 Připravit e-mail</button><button class="btn" id="dX">Zavřít</button>`);mhead('dX');
-  const close=()=>$('modal').classList.remove('on'),err=t=>{$('shMsg').textContent=t};
-  $('dX').onclick=close;
+  const close=()=>$('modal').classList.remove('on'),err=t=>{$('shMsg').textContent=t},saveL=()=>put('kpd-komu-l',JSON.stringify(L));
+  // dřívější adresy: klik vybere, ✕ smaže ze seznamu
+  const drawL=()=>{const el=$('shL');el.innerHTML=L.length?'Dříve: '+L.map((a,i)=>`<span class="shc"><button type="button" class="gbtn" data-i="${i}">${esc(a)}</button><button type="button" class="gbtn" data-x="${i}" title="Smazat ze seznamu" aria-label="Smazat ${esc(a)} ze seznamu">✕</button></span>`).join(' '):'';
+    el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{$('shTo').value=L[+b.dataset.i];err('');$('shG').focus()});
+    el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{L.splice(+b.dataset.x,1);saveL();drawL()})};
+  drawL();$('dX').onclick=close;
   $('shG').onclick=()=>{const t=$('shTo').value.trim(),o=$('shOd').value.trim();
-    if(!okMail(t))return err('Napište správně e-mail kamaráda.');if(!okMail(o))return err('Napište správně svůj e-mail v Gmailu.');
-    put('kpd-komu',t);put('kpd-od',o);
+    if(!okMail(t))return err('Vyberte nebo napište e-mail kamaráda.');if(!okMail(o))return err('Napište správně svůj e-mail v Gmailu.');
+    put('kpd-od',o);L=[t,...L.filter(x=>x.toLowerCase()!==t.toLowerCase())].slice(0,10);saveL();
     window.open('https://mail.google.com/mail/?view=cm&fs=1&authuser='+encodeURIComponent(o)+'&to='+encodeURIComponent(t)+'&su='+encodeURIComponent(sub)+'&body='+encodeURIComponent(txt),'_blank','noopener');close()};
-  (get('kpd-komu')?$('shG'):$('shTo')).focus()}
+  $('shTo').focus()}
 // odchod ze hry (back: rovnou zpět do Kouzelných počtů); zakladatel tím hru ukončí všem
 const POCTY='../kouzelne-pocty-v-1-00/';
 // replace: přechod nepřidá stránku do historie karty, takže Zavřít může kartu opravdu zavřít (prohlížeč to dovolí jen kartě s jedinou stránkou)
