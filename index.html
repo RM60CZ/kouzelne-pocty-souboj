@@ -71,7 +71,8 @@ h1,h2,.big,.btn,.key{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
 .ttab td{text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.ttab th:first-child,.ttab td:first-child{text-align:left;font-weight:800}.ttab tr.zr td{color:var(--muted)}
 .tlv td.lv{text-align:left;font-weight:700}.tlv th:nth-child(2){text-align:left}
 .trep .up{color:var(--green);font-weight:800}.trep .dn{color:var(--coral);font-weight:800}.trep .tz{font-size:13px;color:var(--muted);margin:4px 0}
-.box.trep>.btn{display:block;margin:16px auto 0}
+/* Zavřít je hned nahoře vpravo a při rolování zůstává vidět */
+.box.trep>.btn{float:right;position:sticky;top:0;z-index:2;margin:0 0 6px 10px}
 @media(max-width:600px){.tbx{grid-template-columns:1fr}.verd{flex-direction:column;align-items:flex-start}.ttab{font-size:12px}}
 .box.rbox{max-width:260px;padding:16px}
 .box.wide{max-width:min(1000px,100%);max-height:calc(100vh - 32px);overflow:auto}
@@ -783,7 +784,7 @@ function dnes(){const td=dayKey(new Date()),T=getTrain(),isT=e=>MONS[e.m]&&dayKe
   return`<p class="rs10"><span>Dnes celkem: <b>${all?durM(all):'0 minut'}</b>${all>=CIL?' ✓ splnil cíl 10 minut':''}</span></p>${out.length?`<div class="rek">${out.join('')}</div>`:''}`}
 // okno Trénink dnes: jak si vedl dnes a rekordy (5 nejlepších, dnešní označené „dnes“)
 function todayReport(){
-  modal(`<h2>Trénink dnes</h2><p class="tper">${new Date().toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric'})}</p>${dnes()}<p class="tz">Do Tréninku za předchozích 10 dní se dnešek započítá až po půlnoci. Rekordy se zapisují hned.</p><h3>Rekordy</h3>${rekordy(true)}<button class="btn" id="tClose">Zavřít</button>`,true);
+  modal(`<button class="btn" id="tClose">Zavřít</button><h2>Trénink dnes</h2><p class="tper">${new Date().toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric'})}</p>${dnes()}<p class="tz">Do Tréninku za předchozích 10 dní se dnešek započítá až po půlnoci. Rekordy se zapisují hned.</p><h3>Rekordy</h3>${rekordy(true)}`,true);
   $('box').classList.add('trep');$('tClose').onclick=()=>$('modal').classList.remove('on')}
 function trainReport(){
   // celé okno je za 10 PŘEDCHOZÍCH dní bez dneška (dnešek je v okně Trénink dnes a přidá se sem až po půlnoci)
@@ -826,7 +827,7 @@ function trainReport(){
   const li=a=>a.length?'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p class="pom">–</p>';
   const dd=d=>{const[,mo,da]=d.split('-').map(Number);return da+'. '+mo+'.'};
   const trS={up:'<span class="up">↑ zlepšuje se</span>',down:'<span class="dn">↓ zhoršuje se</span>',same:'→ stejně','':'–'};
-  modal(`<h2>Trénink ${N?zaD(N):'za předchozích 10 dní'}</h2><p class="tper">${N?(N>1?`${dd(E[0])} až ${dd(E[N-1])}`:dd(E[0])):st?'začal dnes, hodnotí se od zítřka':'zatím bez tréninku'} · bez dneška</p>
+  modal(`<button class="btn" id="tClose">Zavřít</button><h2>Trénink ${N?zaD(N):'za předchozích 10 dní'}</h2><p class="tper">${N?(N>1?`${dd(E[0])} až ${dd(E[N-1])}`:dd(E[0])):st?'začal dnes, hodnotí se od zítřka':'zatím bez tréninku'} · bez dneška</p>
 <div class="verd ${v[0]}"><b>${v[1]}</b><span>${v[2]}${N?` Trénoval ${active} ${active===1?'den':active>=2&&active<=4?'dny':'dní'} z ${N||0}, celkem ${total?durM(total):'0 minut'} (cíl ${durM(CIL*Math.max(1,N))}).`:''}</span></div>
 <div class="tbx"><div class="tmain"><h3>Hlavně trénoval</h3>${main.length?main.map(c=>`<p>${nm(c)}<br>${durM(c.ms)} · ${pct(c.ms,total)} % času</p>`).join(''):'<p>Zatím nic.</p>'}</div>
 <div class="tmain sh"><h3>Hlavně by měl</h3><p>${should}</p></div></div>
@@ -839,8 +840,7 @@ function trainReport(){
 <div><h3>⚠️ Co mu nejde</h3>${li(bad.map(c=>`${nm(c)}: ${why(c)}`))}</div></div>
 <div class="tbx"><div><h3>⏱️ Dal tomu málo času</h3>${li(little.map(x=>`<b>${x.M.n} ${x.M.s}</b> (${x.M.t}): ${x.ms?durM(x.ms):'vůbec'}`))}</div>
 <div><h3>💡 Nemusí už tolik</h3>${li(easy.map(c=>`${nm(c)} umí, zkusit víc číslic`))}</div></div>
-<p class="tz">Úspěšnost, chyby a vývoj se počítají zvlášť pro každou náročnost a počet příkladů, jen z dohraných sad. Nedohraná sada (ukončená předčasně nebo když se šašek vzdá) se sem nezapisuje a nepočítá se ani do času, její chyby jsou jen v části Rekordy a trénink a v přehledu Kde bylo nejvíc chyb. Do času se u jednoho příkladu počítá nejvýš 1 minuta, delší nečinnost ne. Hodnotí se ode dne první dohrané sady, nejvýš 10 dní zpět; po smazání výsledků se začíná znovu. Dnešek se nepočítá, přidá se až po půlnoci (je v okně Trénink dnes). Málo času = méně než půl minuty na den.</p>
-<button class="btn" id="tClose">Zavřít</button>`,true);
+<p class="tz">Úspěšnost, chyby a vývoj se počítají zvlášť pro každou náročnost a počet příkladů, jen z dohraných sad. Nedohraná sada (ukončená předčasně nebo když se šašek vzdá) se sem nezapisuje a nepočítá se ani do času, její chyby jsou jen v části Rekordy a trénink a v přehledu Kde bylo nejvíc chyb. Do času se u jednoho příkladu počítá nejvýš 1 minuta, delší nečinnost ne. Hodnotí se ode dne první dohrané sady, nejvýš 10 dní zpět; po smazání výsledků se začíná znovu. Dnešek se nepočítá, přidá se až po půlnoci (je v okně Trénink dnes). Málo času = méně než půl minuty na den.</p>`,true);
   $('box').classList.add('trep');$('tClose').onclick=()=>$('modal').classList.remove('on');
 }
 $('trb').onclick=()=>{if(busy||$('modal').classList.contains('on'))return;trainReport()};
