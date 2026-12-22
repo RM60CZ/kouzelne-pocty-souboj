@@ -1587,10 +1587,10 @@ function duelInit(){try{DUEL=JSON.parse(localStorage.getItem('kpd-duel')||'null'
   if(DUEL){if(DUEL.set)duelSettings();else S=fresh();newQ();ask();render();save()}
   duelBar()}
 // bez hry se nejdřív přihlašuje: založit novou hru, nebo se připojit kódem. Okno se zavřít nedá a vrátí se po každém odchodu ze hry
-// přechod z Kouzelných počtů (?novy=1): jméno přebere přihlášené dítě ze sdíleného úložiště (stejný původ), formulář se potvrdí sám a kód vznikne hned
+// přechod z Kouzelných počtů (?novy=1): jméno přihlášeného dítěte se předvyplní ze sdíleného úložiště (stejný původ), hráč si vybere Nová hra, nebo Připojit se ke hře
 let AUTO=false;
 try{if(/[?&]novy=1\b/.test(location.search)){const a=localStorage.getItem('kn-souboj-jmeno');localStorage.removeItem('kn-souboj-jmeno');if(a&&a.trim()){LASTNAME=a.trim().slice(0,20);AUTO=true}history.replaceState(null,'',location.pathname)}}catch(e){}
-let loginT;function needLogin(){clearTimeout(loginT);loginT=setTimeout(()=>{if(!DUEL&&!busy&&!$('modal').classList.contains('on')&&!$('gate').classList.contains('on')){if(AUTO){AUTO=false;duelForm();$('dNew').click();return}duelForm()}},50)}
+let loginT;function needLogin(){clearTimeout(loginT);loginT=setTimeout(()=>{if(!DUEL&&!busy&&!$('modal').classList.contains('on')&&!$('gate').classList.contains('on')){AUTO=false;duelForm()}},50)}
 new MutationObserver(needLogin).observe($('modal'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(needLogin).observe($('gate'),{attributes:true,attributeFilter:['class']});
 flowers();gateInit();duelInit();needLogin();
