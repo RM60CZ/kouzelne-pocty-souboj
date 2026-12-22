@@ -1421,7 +1421,7 @@ function duelShare(kod){const url=location.origin+location.pathname,sub='Pozván
   const okMail=s=>/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(s);
   let L=[];try{L=JSON.parse(get('kpd-komu-l')||'[]').filter(x=>typeof x==='string'&&okMail(x))}catch(e){}
   const old=get('kpd-komu');if(old&&okMail(old)&&!L.includes(old))L.unshift(old);try{localStorage.removeItem('kpd-komu')}catch(e){}
-  modal(`<h2>Poslat hru ${kod} e-mailem</h2><p class="dm">Kamarádovi přijde odkaz na Souboj a kód hry.</p>
+  modal(`<h2>Poslat hru ${kod}<br>e-mailem</h2><p class="dm">Kamarádovi přijde odkaz na Souboj a kód hry.</p>
 <div class="dform"><b>Komu (e-mail kamaráda)</b><input class="gin" id="shTo" type="email" maxlength="80" autocomplete="off" placeholder="Vyberte, nebo napište nový"></div>
 <div id="shL" class="dm"></div>
 <div class="dform"><b>Od koho (váš e-mail v Gmailu)</b><input class="gin" id="shOd" type="email" maxlength="80" autocomplete="off" value="${esc(get('kpd-od'))}"></div>
