@@ -1422,12 +1422,11 @@ async function duelLive(d){const el=$('dlive'),D=DUEL,L=D&&D.last;
 function duelBar(){chatRender();hvRender();if(!DUEL||DUEL.state!=='done'||!DUEL.last||DUEL.zrus===DUEL.kolo)$('dlive').innerHTML='';const b=$('duelbar');if(!DUEL){b.classList.remove('on');b.innerHTML='';return}const D=DUEL;b.classList.add('on');
   const st=D.state==='wait'?`<span>V souboji: <b id="dpl">${esc(D.name)}</b></span>`:D.state==='playing'?'<span class="dm">Počítáte. Výsledky ostatních uvidíte, až skončíte.</span>':(D.last?`<span>${cno(D.last.set,D.last.kolo)}. souboj ${D.last.res&&D.last.res.nd?'skončil, nedohráli jste':D.last.res&&D.last.res.od?'skončil, odešli jste':D.last.res&&D.last.res.vz?'skončil, vzdali jste se':'dopočítán'}${!D.last.sent?', odesílám…':''}.</span>`:'')+`<span>Ve hře: <b id="dpl">${esc(D.name)}</b></span>`+(D.host?'':`<span class="dm">Počkejte, až zakladatel spustí ${D.kolo?'další ':''}souboj.</span>`);
   b.innerHTML=`<span class="dkod">⚔ Kód <span class="dk">${D.kod}</span></span><div class="dinfo">${D.set&&D.kolo?(D.zrus===D.kolo?`<span class="dm">Hra ukončena, nic se nezapsalo.</span>`:`<span class="dm">${cno(D.set,D.kolo)}. souboj: ${esc(duelDesc(D.set))}</span>`):''}${st}</div><div class="dbtns">`+
-    (D.state==='done'&&D.last?'<button class="gbtn" id="dShow">Výsledky</button>':'')+
     (D.state!=='playing'?'<button class="gbtn" id="dShare" title="Poslat kamarádovi e-mailem odkaz na Souboj a kód hry">📨 Poslat e-mailem</button>':'')+
     (D.state!=='playing'?`<button class="gbtn red" id="dLeave">${D.host?'Ukončit hru pro všechny':'Odejít ze hry'}</button>`:'')+
     (D.state!=='playing'&&canNew()?'<button class="gbtn" id="dBack" title="Souboj pro vás skončí a vrátíte se do své hry v Kouzelných počtech">↩ Zpět do Kouzelných počtů</button>':'')+'</div>';
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{if(!busy&&!(S&&S.started)&&!$('modal').classList.contains('on'))f()}};
-  on('dShow',()=>duelShow());on('dLeave',()=>duelLeaveAsk());on('dBack',()=>duelLeaveAsk(true));on('dShare',()=>duelShare(D.kod))}
+  on('dLeave',()=>duelLeaveAsk());on('dBack',()=>duelLeaveAsk(true));on('dShare',()=>duelShare(D.kod))}
 // pozvánka e-mailem: odkaz na Souboj + kód hry (bez jména dítěte); otevře se Gmail v prohlížeči z uvedeného účtu
 // můj e-mail se pamatuje a předvyplní; e-maily, kam se už posílalo, se nabízejí k výběru (pole Komu je vždy prázdné)
 // vše jen v tomto prohlížeči
